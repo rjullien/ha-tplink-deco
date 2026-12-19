@@ -10,6 +10,6 @@ Pass the complete fetched prefix before the new segment to `format_rfc5424`, so 
 
 ## Testing
 
-- Unfixed `dk/main`: `FAILED tests/test_syslog_forwarder.py::test_continuation_after_long_prefix_follows_header`
-- Fixed branch: `python -m pytest --no-cov tests/` — 348 passed, 1 skipped; exact summary: `================== 348 passed, 1 skipped, 1 warning in 3.01s ===================`
-- `pre-commit run --all-files` — passed.
+- Unfixed `main` (`c2d031c`): `FAILED tests/test_syslog_forwarder.py::test_continuation_after_long_prefix_follows_header`
+- Fixed branch merged onto current `main` (`c2d031c`): `python -m pytest --no-cov tests/` — 512 passed, 1 skipped (unfixed `main`: 511 passed, 1 skipped).
+- `pre-commit run --files` on the two changed files — passed.
