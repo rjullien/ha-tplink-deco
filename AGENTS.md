@@ -1,6 +1,8 @@
-# Agent instructions — fork of dkwolf1/ha-deco
+# Agent instructions — retired fork
 
-This fork follows [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco). [amosyuen/ha-tplink-deco](https://github.com/amosyuen/ha-tplink-deco) is only the historical origin and is abandoned: do not sync from it or record its ancestry. Fork-specific improvements include the session lock, extended polling, and security audit.
+**Stop here for maintenance work.** `rjullien/ha-tplink-deco` and its original upstream `amosyuen/ha-tplink-deco` are no longer maintained. Do not sync, update tracking tables, or publish releases here. Use [rjullien/ha-deco](https://github.com/rjullien/ha-deco) and its instructions instead. Its upstream is [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco).
+
+The procedures below are historical reference only. Retirement does not authorize archiving this repository or changing an existing HACS installation.
 
 ## Skills (repo root)
 
