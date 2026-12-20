@@ -1,6 +1,57 @@
+pause_polling:
+  name: Pause polling
+  description: Pause polling for one Deco mesh.
+  fields:
+    config_entry_id:
+      name: Deco
+      description: Required when more than one Deco integration entry is loaded.
+      selector:
+        config_entry:
+          integration: tplink_deco
+resume_polling:
+  name: Resume polling
+  description: Resume polling for one Deco mesh.
+  fields:
+    config_entry_id:
+      name: Deco
+      description: Required when more than one Deco integration entry is loaded.
+      selector:
+        config_entry:
+          integration: tplink_deco
+scan_wifi:
+  name: Scan Wi-Fi
+  description: >-
+    Request a scan on one Deco entry. Requires explicit permission in the
+    integration options. The response includes a scan ID only if a completed
+    scan was observed and the Deco recommends optimization.
+  fields:
+    config_entry_id:
+      name: Deco
+      required: true
+      selector:
+        config_entry:
+          integration: tplink_deco
+optimize_wifi:
+  name: Optimize Wi-Fi
+  description: >-
+    Apply the Deco's current advice using a fresh scan ID from Scan Wi-Fi.
+    Requires explicit permission in the integration options. Wi-Fi can briefly disconnect.
+  fields:
+    config_entry_id:
+      name: Deco
+      required: true
+      selector:
+        config_entry:
+          integration: tplink_deco
+    scan_id:
+      name: Scan ID
+      description: One-time ID returned by Scan Wi-Fi for the same Deco entry.
+      required: true
+      selector:
+        text:
 reboot_deco:
   name: Reboot Deco
-  description: Reboot Deco
+  description: Reboot selected Deco nodes from one mesh.
   fields:
     device_id:
       name: Device ID(s)
@@ -58,11 +109,45 @@ rename_client:
       required: true
       selector:
         text:
+reserve_current_ip:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: device_tracker
+remove_dhcp_reservation:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: device_tracker
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
+check_mesh_health:
+  name: Check Deco mesh health
+  description: Test ICMP reachability and latency from Home Assistant to the known nodes in one Deco mesh.
+  fields:
+    config_entry_id:
+      name: Deco
+      description: Required when more than one Deco integration entry is loaded.
+      selector:
+        config_entry:
+          integration: tplink_deco
 download_system_log:
   name: Download system log
   description: >-
     Save the Deco system log to the tplink_deco_logs folder of the Home
-    Assistant config directory. Returns the file path and line count.
+    Assistant config directory. The log may contain sensitive data. Returns the
+    file path and line count.
   fields:
     config_entry_id:
       name: Deco

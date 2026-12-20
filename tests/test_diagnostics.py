@@ -48,6 +48,7 @@ async def test_wireless_diagnostics_omit_ssids_and_passwords():
         data={"main": True},
         ssids={"main": {"band2_4": ssid}},
         raw_payload={"ssid": ssid, "password": password, "psk": password},
+        channels={},
         last_update_success=True,
         update_interval=None,
         retry_remaining_seconds=0,

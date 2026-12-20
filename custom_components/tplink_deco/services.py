@@ -12,23 +12,44 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
+from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.core import ServiceCall
 from homeassistant.core import ServiceResponse
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry
+from homeassistant.helpers import entity_registry
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
+from .api import ReservationPreconditionError
+from .api import normalize_mac
+from .const import ATTR_RESERVED_IP
 from .const import CLIENT_BLOCK_CONTROLS_KEY
+from .const import CONF_EXPERIMENTAL_DHCP_RESERVATIONS
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
+from .const import COORDINATOR_MOBILE_KEY
+from .const import COORDINATOR_MODE_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
+from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
+from .const import MESH_HEALTH_KEY
+from .const import SERVICE_CHECK_MESH_HEALTH
 from .const import SERVICE_DOWNLOAD_SYSTEM_LOG
+from .const import SERVICE_OPTIMIZE_WIFI
+from .const import SERVICE_PAUSE_POLLING
+from .const import SERVICE_REBOOT_DECO
 from .const import SERVICE_RENAME_CLIENT
+from .const import SERVICE_RESUME_POLLING
+from .const import SERVICE_SCAN_WIFI
 from .const import SERVICE_SET_CLIENT_BLOCKED
+from .const import WIFI_OPTIMIZATION_KEY
+from .device import deco_mac_from_identifiers
 from .exceptions import EmptyDataException
 from .exceptions import ForbiddenException
 from .exceptions import LoginForbiddenException
@@ -37,6 +58,7 @@ from .exceptions import TimeoutException
 from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .exceptions import UnsupportedFirmwareException
+from .reservations import RESERVATIONS_UPDATE_INTERVAL
 from .system_log import SystemLogLevel
 
 ATTR_FILENAME = "filename"
@@ -44,6 +66,9 @@ ATTR_LOG_LEVEL = "log_level"
 ATTR_MAC = "mac"
 ATTR_NAME = "name"
 ATTR_BLOCKED = "blocked"
+ATTR_SCAN_ID = "scan_id"
+SERVICE_RESERVE_CURRENT_IP = "reserve_current_ip"
+SERVICE_REMOVE_DHCP_RESERVATION = "remove_dhcp_reservation"
 SYSTEM_LOG_DIR = "tplink_deco_logs"
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -151,6 +176,77 @@ def _write_text(path: str, text: str) -> None:
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
+    async def async_set_polling(call: ServiceCall) -> None:
+        entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+        data = hass.data[DOMAIN][entry.entry_id]
+        coordinator = data[COORDINATOR_DECOS_KEY]
+        paused = call.service == SERVICE_PAUSE_POLLING
+        if coordinator.paused == paused:
+            return
+        coordinator.paused = paused
+        if paused:
+            return
+        await coordinator.async_request_refresh()
+        if (wireless := data.get(COORDINATOR_WIRELESS_KEY)) is not None:
+            wireless.reset_retry()
+            await wireless.async_request_refresh()
+        if (mobile := data.get(COORDINATOR_MOBILE_KEY)) is not None:
+            await mobile.async_request_refresh()
+        if (reservations := data.get(COORDINATOR_RESERVATIONS_KEY)) is not None:
+            await reservations.async_request_refresh()
+        if (mode := data.get(COORDINATOR_MODE_KEY)) is not None:
+            await mode.async_request_refresh()
+
+    async def async_reboot_deco(call: ServiceCall) -> None:
+        registry = device_registry.async_get(hass)
+        entries = {
+            entry.entry_id: data[COORDINATOR_DECOS_KEY]
+            for entry in hass.config_entries.async_entries(DOMAIN)
+            if entry.state is ConfigEntryState.LOADED
+            and (data := hass.data.get(DOMAIN, {}).get(entry.entry_id)) is not None
+        }
+        targets = set()
+        macs = []
+        for device_id in call.data[ATTR_DEVICE_ID]:
+            device = registry.async_get(device_id)
+            mac = deco_mac_from_identifiers(device.identifiers) if device else None
+            owners = (
+                {
+                    entry_id
+                    for entry_id in device.config_entries & entries.keys()
+                    if mac in entries[entry_id].data.decos
+                }
+                if mac
+                else set()
+            )
+            if len(owners) != 1:
+                raise ServiceValidationError(
+                    "Select known Deco nodes in one loaded mesh"
+                )
+            targets.update(owners)
+            macs.append(mac)
+        if len(targets) != 1:
+            raise ServiceValidationError("Select Deco nodes from the same mesh")
+        await entries[targets.pop()].api.async_reboot_decos(list(dict.fromkeys(macs)))
+
+    async def async_check_mesh_health(call: ServiceCall) -> ServiceResponse:
+        entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+        return await hass.data[DOMAIN][entry.entry_id][MESH_HEALTH_KEY].async_check()
+
+    async def async_run_wifi_action(call: ServiceCall) -> ServiceResponse:
+        entry = async_get_target_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
+        controls = (
+            hass.data.get(DOMAIN, {}).get(entry.entry_id, {}).get(WIFI_OPTIMIZATION_KEY)
+        )
+        if controls is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="wifi_automation_disabled"
+            )
+        return await controls.async_run_automation(
+            optimize=call.service == SERVICE_OPTIMIZE_WIFI,
+            scan_id=call.data.get(ATTR_SCAN_ID),
+        )
+
     async def async_set_client_blocked(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         data = hass.data[DOMAIN][entry.entry_id]
@@ -204,6 +300,62 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ) from None
         return {ATTR_NAME: name, "changed": changed}
 
+    async def async_change_reservation(
+        call: ServiceCall, *, remove: bool
+    ) -> ServiceResponse:
+        tracker = entity_registry.async_get(hass).async_get(call.data[ATTR_ENTITY_ID])
+        if (
+            tracker is None
+            or tracker.domain != "device_tracker"
+            or tracker.platform != DOMAIN
+            or tracker.config_entry_id is None
+            or (mac := normalize_mac(tracker.unique_id)) is None
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_client_required"
+            )
+        entry = async_get_target_entry(hass, tracker.config_entry_id)
+        if entry.data.get(CONF_EXPERIMENTAL_DHCP_RESERVATIONS) is not True:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_writes_disabled"
+            )
+        data = hass.data[DOMAIN][entry.entry_id]
+        clients = data[COORDINATOR_CLIENTS_KEY].data or {}
+        if not any(normalize_mac(client_mac) == mac for client_mac in clients):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_client_required"
+            )
+        try:
+            api = data[COORDINATOR_DECOS_KEY].api
+            operation = (
+                api.async_remove_address_reservation
+                if remove
+                else api.async_reserve_current_ip
+            )
+            ip, changed, table = await operation(mac)
+        except ReservationPreconditionError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key=err.translation_key
+            ) from None
+        except UnsupportedFirmwareException:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_unsupported"
+            ) from None
+        except CLIENT_ACTION_ERRORS:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_not_verified"
+            ) from None
+        reservations = data[COORDINATOR_RESERVATIONS_KEY]
+        reservations.update_interval = RESERVATIONS_UPDATE_INTERVAL
+        reservations.async_set_updated_data(table)
+        return {"removed_ip" if remove else ATTR_RESERVED_IP: ip, "changed": changed}
+
+    async def async_reserve_current_ip(call: ServiceCall) -> ServiceResponse:
+        return await async_change_reservation(call, remove=False)
+
+    async def async_remove_dhcp_reservation(call: ServiceCall) -> ServiceResponse:
+        return await async_change_reservation(call, remove=True)
+
     async def async_download_system_log(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         filename = _system_log_filename(call.data.get(ATTR_FILENAME))
@@ -217,6 +369,32 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _LOGGER.info("Saved %d Deco system log lines to %s", line_count, path)
         return {"path": path, "line_count": line_count}
 
+    for service in (SERVICE_PAUSE_POLLING, SERVICE_RESUME_POLLING):
+        hass.services.async_register(
+            DOMAIN,
+            service,
+            async_set_polling,
+            schema=vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}),
+        )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REBOOT_DECO,
+        async_reboot_deco,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_DEVICE_ID): vol.All(
+                    cv.ensure_list, [cv.string], vol.Length(min=1)
+                )
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_CHECK_MESH_HEALTH,
+        async_check_mesh_health,
+        schema=vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_DOWNLOAD_SYSTEM_LOG,
@@ -240,3 +418,41 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=SET_CLIENT_BLOCKED_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_RESERVE_CURRENT_IP,
+        async_reserve_current_ip,
+        schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_id}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_REMOVE_DHCP_RESERVATION,
+        async_remove_dhcp_reservation,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_ENTITY_ID): cv.entity_id,
+                vol.Required("confirm"): vol.All(cv.boolean, vol.In([True])),
+            }
+        ),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    for service, fields in (
+        (SERVICE_SCAN_WIFI, {}),
+        (
+            SERVICE_OPTIMIZE_WIFI,
+            {vol.Required(ATTR_SCAN_ID): vol.Match(r"^[0-9a-f]{32}$")},
+        ),
+    ):
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            service,
+            async_run_wifi_action,
+            schema=vol.Schema(
+                {vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string, **fields}
+            ),
+            supports_response=SupportsResponse.OPTIONAL,
+        )

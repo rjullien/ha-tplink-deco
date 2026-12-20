@@ -7,8 +7,12 @@ on:
       - master
       - dev
   pull_request:
+  workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
+
+permissions:
+  contents: read
 
 env:
   # Keep in sync with .devcontainer/devcontainer.json
@@ -59,7 +63,7 @@ jobs:
 
       - name: Install isolated Home Assistant 2025.12 compatibility dependencies
         run: |
-          python -m pip install homeassistant==2025.12.0 'pycares<5' pycryptodome pytest pytest-asyncio pytest-cov
+          python -m pip install homeassistant==2025.12.0 'pycares<5' icmplib==3.0.4 pycryptodome pytest pytest-asyncio pytest-cov
 
       - name: Run tests
         run: |
@@ -80,15 +84,15 @@ jobs:
       - name: Install Home Assistant 2026.3 test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install homeassistant==2026.3.3 pycryptodome pytest pytest-asyncio pytest-cov
+          python -m pip install homeassistant==2026.3.3 icmplib==3.0.4 pycryptodome pytest pytest-asyncio pytest-cov
 
       - name: Run tests against Home Assistant 2026.3
         run: |
           python -m pytest --no-cov tests/
 
-  home-assistant-2026-11:
+  home-assistant-2026-12:
     runs-on: ubuntu-latest
-    name: Home Assistant 2026.11
+    name: Home Assistant 2026.12
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -98,14 +102,34 @@ jobs:
         with:
           python-version: ${{ env.DEFAULT_PYTHON }}
 
-      - name: Install Home Assistant 2026.11 test dependencies
+      - name: Install Home Assistant 2026.12 test dependencies
         run: |
           python -m pip install --upgrade --constraint=requirements.txt pip
-          python -m pip install --constraint=requirements.txt homeassistant pycryptodome pytest pytest-asyncio pytest-cov
+          python -m pip install --constraint=requirements.txt homeassistant 'icmplib>=3.0.4' pycryptodome pytest pytest-asyncio pytest-cov
 
-      - name: Run tests against Home Assistant 2026.11
+      - name: Run tests against Home Assistant 2026.12
         run: |
           python -m pytest --no-cov tests/
+
+  home-assistant-preview:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    name: Home Assistant newest available (including pre-releases)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ env.DEFAULT_PYTHON }}
+      - name: Install latest available Home Assistant
+        run: |
+          python -m pip install --pre homeassistant
+          python -m pip install 'icmplib>=3.0.4' pycryptodome pytest pytest-asyncio pytest-cov
+          python -c "from homeassistant.const import __version__; print(__version__)"
+      - name: Run compatibility tests
+        run: python -m pytest --no-cov tests/
 
   hacs:
     runs-on: "ubuntu-latest"

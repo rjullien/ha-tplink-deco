@@ -1,26 +1,36 @@
-# TP-Link Deco
+# TP-Link Deco for Home Assistant — no longer maintained
 
-[![GitHub Release](https://img.shields.io/github/v/release/amosyuen/ha-tplink-deco?style=for-the-badge)](https://github.com/amosyuen/ha-tplink-deco/releases)
-[![GitHub Activity](https://img.shields.io/github/commit-activity/y/amosyuen/ha-tplink-deco?style=for-the-badge)](https://github.com/amosyuen/ha-tplink-deco/commits/main)
-[![Wiki](https://img.shields.io/badge/docs-wiki-blue?style=for-the-badge)](https://github.com/amosyuen/ha-tplink-deco/wiki)
-[![License](https://img.shields.io/github/license/amosyuen/ha-tplink-deco?style=for-the-badge)](LICENSE)
+> **This fork (`rjullien/ha-tplink-deco`) is retired.** There will be no further fixes, upstream syncs or releases here. [rjullien/ha-deco](https://github.com/rjullien/ha-deco) is the only maintained fork by @rjullien. Use it for new installations, issues and contributions.
+>
+> **Already using this fork?** This notice does not change your HACS source. Do not uninstall the integration or install both forks side by side: both use `tplink_deco`. Keep a restorable backup and plan migration separately. This repository remains available for reference and rollback.
 
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=for-the-badge)](https://github.com/pre-commit/pre-commit)
-[![Black](https://img.shields.io/badge/code%20style-black-000000.svg?style=for-the-badge)](https://github.com/psf/black)
-[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://hacs.xyz)
+[![GitHub Release](https://img.shields.io/github/v/release/rjullien/ha-tplink-deco?style=for-the-badge)](https://github.com/rjullien/ha-tplink-deco/releases)
+[![GitHub Activity](https://img.shields.io/github/commit-activity/y/rjullien/ha-tplink-deco?style=for-the-badge)](https://github.com/rjullien/ha-tplink-deco/commits/main)
+[![Wiki](https://img.shields.io/badge/docs-wiki-blue?style=for-the-badge)](https://github.com/dkwolf1/ha-deco/wiki)
+[![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-blue)](https://www.home-assistant.io/)
+[![License](https://img.shields.io/github/license/rjullien/ha-tplink-deco?style=for-the-badge)](LICENSE)
 
-[![Maintained](https://img.shields.io/badge/maintained-yes-brightgreen?style=for-the-badge)]()
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-blue?style=for-the-badge)](https://www.home-assistant.io/)
+This repository was forked from [amosyuen/ha-tplink-deco](https://github.com/amosyuen/ha-tplink-deco), which is also unmaintained.
+The successor is a direct fork of [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco), the active upstream.
 
----
+[Installation](#installation) · [Configuration](#configuration-important-please-read) · [Wiki](https://github.com/dkwolf1/ha-deco/wiki) · [Roadmap](https://github.com/users/dkwolf1/projects/2)
 
-## 🚀 Overview
+## What you can do
+
+- **Monitor the mesh:** see online status, client trackers, Ethernet and
+  Wi-Fi links, throughput, and diagnostics.
+- **Manage nodes and clients:** reboot Decos, choose a fallback for an
+  unknown wired uplink, or enable optional client blocking and renaming.
+- **Manage Wi-Fi on supported firmware:** scan and optimize channels or
+  control Guest and IoT Wi-Fi. Read-only Wi-Fi status also works independently.
+- **Troubleshoot:** run a mesh health check, download a system log, or
+  [forward logs to a syslog server](https://github.com/dkwolf1/ha-deco/wiki/Syslog).
 
 This integration provides local polling control and diagnostics for TP-Link Deco systems within Home Assistant.
 
-For installation, configuration, troubleshooting, diagnostics, and firmware notes, see the [TP-Link Deco Wiki](https://github.com/amosyuen/ha-tplink-deco/wiki).
+For installation, configuration, troubleshooting, diagnostics, and firmware notes, see the [TP-Link Deco Wiki](https://github.com/dkwolf1/ha-deco/wiki).
 
-See the [syslog setup and troubleshooting guide](https://github.com/amosyuen/ha-tplink-deco/wiki/Syslog) for the optional forwarding feature introduced in v3.15.0. Existing installations do not need to enable forwarding or recreate the integration after upgrading.
+See the [syslog setup and troubleshooting guide](https://github.com/dkwolf1/ha-deco/wiki/Syslog) for the optional forwarding feature introduced in v3.15.0. Existing installations do not need to enable forwarding or recreate the integration after upgrading.
 
 ---
 
@@ -132,11 +142,18 @@ startup-only mode can mitigate this firmware behavior.
 
 ## 📝 Changelog
 
-> **Fork status:** Aligned with upstream [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco) **v4.1.3** (commit `7c335be`, 2026-11-24). Fork-specific safeguards for session recovery, request serialization, presence, polling, diagnostics, and security are preserved on top.
+> **Fork status:** Retired. Last upstream sync: [dkwolf1/ha-deco v4.8.0](https://github.com/dkwolf1/ha-deco/releases/tag/v4.8.0). The changelog below is historical.
 >
 > **Versioning:** `X.Y.Z.N` — `X.Y.Z` = upstream base, `N` = fork revision (e.g. `3.10.5.0` = upstream 3.10.5, fork rev 0).
->
-> **HACS depuis v3.14.x :** `3.10.2.x` est numériquement inférieur à `3.14.1` — HACS ne proposera pas la mise à jour automatiquement. Utiliser **Redownload** / **Reinstall** sur le dépôt `rjullien/ha-tplink-deco`.
+
+### v4.8.0.0
+
+- Sync with dkwolf1/ha-deco v4.8.0: mesh health checks; optional HTTPS without certificate verification; per-mesh reboot and polling pause/resume; login cancellation that no longer hangs; experimental DHCP reservations; satellite CPU and memory sensors; restored mesh checks after restart; and the Home Assistant 2026.12 `via_device_id` deprecation fix.
+- Fork safeguards preserved: session/authentication recovery, request serialization and anti-burst controls, presence retention, health and diagnostic sensors, redaction, and wireless/mobile/client controls.
+- Merge notes: `api.py` keeps fork request serialization and the same `clear_auth()` call sites (A3–A7) on top of upstream TLS fingerprint pinning, sanitized HTTP errors and login-cancel handling; `coordinator.py` keeps presence retention on failed Deco queries, suspicious-list retry and rate conversion alongside upstream manual uplinks and duplicate-client handling; `device_tracker.py` keeps restored availability with upstream uplink-source and `reserved_ip` attributes; services are now registered once for all entries (upstream design, same per-mesh routing the fork had); fork health/diagnostic sensors coexist with upstream mesh, reservation, operating-mode and satellite sensors.
+- Follow-up safeguard fixes: serialize operating-mode and DHCP reservation sequences under `_request_lock` without retrying writes; include ambiguous clients in the empty-node presence guard; and treat a listed reservation client with no `online` field as connected while still rejecting explicit `false`.
+
+---
 
 ### v4.1.3.0
 
@@ -513,19 +530,7 @@ reliable across Deco models and firmware versions.
 
 ## 📦 Installation
 
-### HACS (this fork)
-
-Add custom repository: **`rjullien/ha-tplink-deco`** (category: Integration).
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjullien&repository=ha-tplink-deco&category=integration)
-
-> Do **not** use `amosyuen/ha-tplink-deco` if you want this fork (session lock, HA 2026.7 fix, extended polling).
-
-### Manual
-
-1. Copy `custom_components/tplink_deco` to your Home Assistant config folder
-2. Restart Home Assistant
-3. Add the integration via UI
+For new installations, follow [rjullien/ha-deco](https://github.com/rjullien/ha-deco). Do not add this retired repository to HACS.
 
 # TP-Link Deco
 
@@ -637,28 +642,381 @@ to disk. No configuration changes are required.
 <!-- ha-marketplace:exclude-start -->
 
 {% if not installed %}
+This fork is retired. See [rjullien/ha-deco](https://github.com/rjullien/ha-deco) for the maintained fork.
+
+This integration provides local polling control and diagnostics for TP-Link Deco systems within Home Assistant.
+
+For installation, configuration, troubleshooting, diagnostics, and firmware notes, see the [TP-Link Deco Wiki](https://github.com/dkwolf1/ha-deco/wiki).
+
+**Switching from `amosyuen/ha-tplink-deco`?** If Marketplace shows **TP-Link Deco is in use**, cancel the uninstall prompt. To keep your existing Deco configuration, devices, and entity IDs, stay on the original installation for now. See the [migration guide](https://github.com/dkwolf1/ha-deco/wiki/Installation#switching-from-the-original-repository) for details.
+
+For a dashboard view of your mesh, see the optional [TP-Link Deco Lovelace card (ha-tplink-card)](https://github.com/dkwolf1/ha-tplink-card). It shows mesh topology, connected clients, throughput, Wi-Fi status, and API diagnostics. Install the card separately after configuring the integration.
+
+See the [public ha-deco roadmap](https://github.com/users/dkwolf1/projects/2) for ideas, work in progress, and shipped features.
+
+See the [syslog setup and troubleshooting guide](https://github.com/dkwolf1/ha-deco/wiki/Syslog) for the optional forwarding feature introduced in v3.15.0. Existing installations do not need to enable forwarding or recreate the integration after upgrading.
+
+---
+
+## ✨ Features
+
+### Diagnostics
+
+- CPU usage (raw + smoothed)
+- Memory usage (raw + smoothed)
+- Backhaul and network diagnostics
+- Monthly mobile data usage on supported 5G Deco firmware
+- Coordinator health (last successful update, response time, timeouts, query mode,
+  and last error)
+
+### Session recovery
+
+- Keeps the current Deco session during temporary connection drops to avoid
+  unnecessary logins and session exhaustion.
+- Automatically establishes a new session when the Deco rejects a stale session
+  with HTTP 401/403.
+- Recovers encrypted legacy sessions when a rebooted Deco returns an empty or
+  invalid encrypted response.
+
+### CPU / Memory sensors
+
+Two types of sensors are available:
+
+- **Raw** → direct values from the Deco (real-time, can fluctuate)
+- **Smoothed** → averaged values over time (stable, ideal for dashboards)
+
+**Use raw for:**
+
+- debugging
+- real-time monitoring
+
+**Use smoothed for:**
+
+- dashboards
+- automations
+- trend analysis
+
+---
+
+### Polling Control
+
+#### Runtime control
+
+- Pause / resume polling:
+
+  - `tplink_deco.pause_polling`
+  - `tplink_deco.resume_polling`
+
+- Switch entity:
+  - `switch.deco_polling`
+
+Each config entry has its own polling switch. Since v3.15.0, the switch's
+unique ID is scoped to that entry; the existing entity ID is preserved during
+migration. Entity IDs can differ between installations. With multiple entries,
+use each entry's switch rather than relying on the pause/resume actions to
+select a particular mesh.
+
+---
+
+#### Polling interval control
+
+Adjustable polling interval:
+
+- 10 sec
+- 30 sec (default)
+- 60 sec
+- 120 sec
+
+Configurable:
+
+- during setup
+- via Home Assistant UI (select entity)
+
+#### Deco status polling
+
+`device_list` polling can be configured independently from client and
+performance polling in the integration options. Enter an interval of at least
+10 seconds, or use `0` to run `device_list` only during integration startup.
+
+When automatic Deco status polling is disabled, client tracking and performance
+updates continue normally. Deco online state, topology changes, and newly added
+Deco nodes are refreshed only after reloading the integration or pressing the
+`Refresh Deco status` button.
+
+Some Deco firmware, including reported X20 firmware, may briefly interrupt
+wireless-backhaul traffic while processing `device_list`. A longer interval or
+startup-only mode can mitigate this firmware behavior.
+
+---
+
+#### Benefits
+
+- Reduces API load
+- Prevents session conflicts
+- Improves stability
+- Better control over performance
+
+---
+
+### WiFi network status
+
+Read-only binary sensors show whether the main, guest and IoT WiFi networks are
+enabled. Only networks exposed by the Deco firmware are created. The main WiFi
+sensor is disabled by default because most models do not allow that network to
+be switched off.
+
+Network names (SSIDs) are not exposed by default. Enable **Show WiFi network
+names on the WiFi status sensors** in the integration options to add them as
+attributes. A sensor shows a single `ssid` attribute when all bands use the same
+name, or one attribute per band (for example `ssid_band2_4` and `ssid_band5_1`)
+when the names differ. The attribute is omitted when no name is reported.
+Passwords are never read.
+
+Wireless status uses the configured integration polling interval and does not
+delay integration setup when the optional endpoint is slow or unavailable.
+Changing WiFi settings is not supported because the local write API is not
+reliable across Deco models and firmware versions.
+
+### Client blocking and unblocking
+
+Starting with v4.0.0, Home Assistant administrators can manage the Deco block
+list for individual clients on supported firmware. Open **Settings > Devices &
+services > TP-Link Deco**, then the options for the intended Deco entry. Enable
+**Show experimental client blocking controls** and save. Open the **main Deco**
+device (not the client device) and look for **Client access** under **Controls**.
+In v4.1.0 and later, choose a client in step 1, then press **Block** or **Unblock**.
+Use **Refresh block list** after changes in the Deco app.
+
+The controls are off by default and were tested on a Deco X50. Updating an
+existing installation of this repository to v4.0.0 requires no migration. Block list
+membership describes the Deco rule, not whether a local service on that client
+is reachable. Start with a device you can safely disconnect. See the
+[client access guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#client-access-experimental)
+for supported behavior and the administrator-only action.
+
+### Client renaming
+
+Starting with v4.1.0, administrators can rename connected clients on supported
+Deco firmware. Enable **Show experimental client renaming controls** for the
+intended Deco entry. On the main Deco device, use the **Client rename** controls
+in order: select a client, enter and confirm a new name, then press **Apply**.
+The name field holds a draft; it does not send a change on its own.
+
+Renaming is off by default on the device page and independent of blocking.
+The Deco name changes, not the Home Assistant entity ID. The integration
+verifies the new name and existing client type before reporting success. See
+the [client renaming guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#client-renaming-experimental).
+
+### Syslog forwarding
+
+Forwarding sends new Deco system log lines to a syslog server as RFC 5424
+messages. It's off by default. To turn it on, enable **Forward the Deco system
+log to a syslog server** in the integration options and enter the server's
+host. Each config entry forwards its own Deco's log.
+
+The port defaults to 514. UDP sends one datagram per line, and TCP ends each
+line with a newline (RFC 6587).
+
+Each run downloads the whole log at the chosen level. A download can take
+several seconds, and other polling waits until it finishes. The interval
+defaults to 300 seconds, with a minimum of 60.
+
+Which lines are sent:
+
+- Lines already in the log when forwarding is enabled or the level changes
+  are not sent.
+- After a restart, forwarding resumes from the saved position if it can be
+  matched in the Deco's retained log, subject to the per-poll limit.
+- A reported send failure keeps the saved position for a later retry. UDP
+  does not acknowledge delivery, so a successful send is not proof of receipt.
+- The Deco sometimes returns an empty or stale log, so a run that gets an
+  empty log or can't find the last lines seen sends nothing.
+- If two non-empty downloads in succession cannot find the saved position,
+  for example after the Deco reboots, the downloaded log is treated as new,
+  subject to the same time budget and checkpointed batch handling.
+- Since v3.15.3, new lines are sent oldest first in batches of up to 1000,
+  without discarding the beginning of a burst. Each completed batch saves
+  progress. A failed, interrupted or paused run can resume from that position
+  on a later poll, provided the remaining lines are still in the Deco log.
+- A line without a Deco timestamp, such as the rest of a command's output, is
+  sent with the timestamp and priority of the last timestamped line before it.
+
+The log can contain client names, MAC/IP addresses and authentication-related
+protocol data. It is not automatically redacted. Syslog sends it unencrypted,
+so use a server on a trusted local network and review logs before sharing.
+TCP retries after a partial send can duplicate lines.
+
+Versions v3.15.0 through v3.15.2 discarded older excess lines at the 1000-line
+poll cap. Update to v3.15.3 or newer to preserve the start of fetched bursts.
+Sending/checkpointing has a 30-second budget per run, with the existing
+per-batch network timeouts and UDP pacing retained. Unsent lines are retried
+from the saved position; there is no separate durable queue of their content.
+Router log rotation, failed delivery and partial-send retries can still cause
+loss or duplication. This is not a guaranteed lossless archive. Avoid
+shortening the polling interval on a slow mesh merely to reduce burst size.
+
+See [Syslog in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)
+for receiver configuration, UDP/TCP tests and cleanup instructions.
+
+Forwarding isn't available on firmware that uses the legacy encrypted web
+session, such as the Deco S7 firmware listed under
+[Tested Devices](#tested-devices). On that firmware, the integration logs one
+warning and stops forwarding until it's reloaded.
+
+---
+
+## 🔧 Services
+
+- `tplink_deco.pause_polling`
+- `tplink_deco.resume_polling`
+- `tplink_deco.reboot_deco`
+- `tplink_deco.download_system_log`
+- `tplink_deco.set_client_blocked` (experimental; administrator only)
+- `tplink_deco.rename_client` (experimental; administrator only)
+
+---
+
+## 🔌 Entities
+
+### Polling
+
+- `switch.deco_polling`
+- `select.polling_interval`
+- `button.refresh_deco_status`
+
+### Diagnostics
+
+- CPU usage (raw + smoothed)
+- Memory usage (raw + smoothed)
+- Mobile data usage (only created when exposed by the firmware)
+
+### WiFi status
+
+- Main WiFi (disabled by default)
+- Guest WiFi
+- IoT WiFi
+
+## Device Tracking and Topology
+
+The integration uses the local Deco web API for node and client tracking,
+throughput, diagnostics, runtime polling controls and optional firmware-specific
+endpoints. Some features are unavailable on particular models or firmware.
+
+### Device Trackers
+
+Device trackers are added for both decos and clients. The device tracker state marks whether the device is connected to the deco. If a device is not present, the previous values for attributes are saved except for `down_kilobytes_per_s` and `up_kilobytes_per_s`.
+
+Turn on **Enable trackers for new clients** in the integration options to enable newly registered client trackers by default. The option is off by default and does not change existing entities or override Home Assistant's **Disable new entities** setting.
+
+By default, Home Assistant may link a client tracker to a device from another integration when both report the same MAC address. Disable **Link client trackers to devices by MAC address** in the integration options to prevent this. The tracker keeps its entity ID and exposes the MAC as a state attribute, but no longer participates in MAC-based device matching or DHCP discovery. Existing client devices can then be removed manually; Deco devices remain protected.
+
+#### Common Attributes
+
+| Attribute       | Example Values (comma separated) |
+| --------------- | -------------------------------- |
+| mac             | 1A-B2-C3-4D-56-EF                |
+| ip_address      | 192.168.0.100                    |
+| device_type     | client, deco                     |
+| connection_type | wired, band5, band2_4            |
+
+#### Client Attributes
+
+| Attribute            | Example Values (comma separated) |
+| -------------------- | -------------------------------- |
+| interface            | main, guest                      |
+| down_kilobytes_per_s | 10.25                            |
+| up_kilobytes_per_s   | 11.75                            |
+| deco_device          | living_room                      |
+| deco_mac             | 1A-B2-C3-4D-56-EF                |
+
+#### Deco Attributes
+
+| Attribute              | Example Values (comma separated) |
+| ---------------------- | -------------------------------- |
+| hw_version             | 2.0                              |
+| sw_version             | 1.5.1 Build 20210204 Rel. 50164  |
+| device_model           | x60                              |
+| internet_online        | false, true                      |
+| master                 | false, true                      |
+| bssid_band2_4          | A1:B2:C3:D4:E5:F6                |
+| bssid_band5            | A1:B2:C3:D4:E5:F6                |
+| backhaul_bssid_band2_4 | A1:B2:C3:D4:E5:F6                |
+| backhaul_bssid_band5   | A1:B2:C3:D4:E5:F6                |
+| signal_band2_4         | 3                                |
+| signal_band5           | 4                                |
+| deco_device            | living_room                      |
+| deco_mac               | 1A-B2-C3-4D-56-EF                |
+
+Note: `deco_device` and `deco_mac` will only be set for non-master decos.
+
+### Devices
+
+A device is created for each deco. Each device contains the device_tracker entities for itself and any clients connected to it. Non-master deco devices will indicate that they are connected via the master deco device.
+
+## Action Examples
+
+### Reboot Deco
+
+Reboots the specified decos. Example yaml:
+
+```yaml
+action: tplink_deco.reboot_deco
+data:
+  device_id:
+    - ef41562be18e5e3057e232ffb26de9bb
+    - d7f96b1f312d83f195b35ecdfbb3b02b
+```
+
+### Download System Log
+
+Saves the Deco system log to `<config>/tplink_deco_logs/<filename>` and returns
+the file path and line count. The file is the one the web UI's Save Log button
+produces under Advanced > System > System Log.
+
+```yaml
+action: tplink_deco.download_system_log
+data:
+  config_entry_id: 01JABCDEF0123456789ABCDEFG # required with more than one Deco entry
+  filename: deco.log # optional, defaults to deco-<timestamp>.log
+  log_level: WARNING # optional, defaults to ALL
+response_variable: system_log
+```
+
+Use **Developer tools > Actions** to run the action interactively. Select the
+Deco entry there when more than one is loaded. `response_variable` is for a
+script or automation; omit it in the interactive action editor. The response
+contains the saved `path` and `line_count`. An existing file with the same name
+is overwritten; omit `filename` to use a timestamped name.
+
+Downloaded router logs are not automatically redacted and can contain
+authentication-related data as well as network/client identifiers. This is
+different from the integration's redacted Home Assistant diagnostics file.
+
+The action isn't available on firmware that uses the legacy encrypted web
+session, such as the Deco S7 firmware listed under
+[Tested Devices](#tested-devices).
+
+Since v3.15.2, plain-text, gzip-compressed and tar-packaged log snapshots are
+decoded automatically, including compressed responses without a correct
+`Content-Encoding` header. This applies to both manual downloads and syslog
+forwarding, including the reported BE65 and BE9300 firmware variants. Only
+the selected regular log file is read from an archive; nothing is extracted
+to disk. No configuration changes are required.
+
+<!-- ha-marketplace:exclude-start -->
+
+{% if not installed %}
+Availability varies by model and firmware. See the [compatibility guide](https://github.com/dkwolf1/ha-deco/wiki/Supported-Devices-and-Firmware).
 
 ## Installation
 
-### HACS (this fork)
+Use [rjullien/ha-deco](https://github.com/rjullien/ha-deco) for new HACS or manual installations. The notes below are for existing installations only.
 
-Add custom repository: **`rjullien/ha-tplink-deco`** (category: Integration).
+<!-- ha-marketplace:exclude-start -->
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjullien&repository=ha-tplink-deco&category=integration)
+### Manual rollback
 
-> Do **not** use `amosyuen/ha-tplink-deco` if you want this fork (session lock, HA 2026.7 fix, extended polling).
-> [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjullien&repository=ha-tplink-deco&category=integration)
-
-### Manual
-
-1. Using the tool of choice open the directory (folder) for your [HA configuration](https://www.home-assistant.io/docs/configuration/) (where you find `configuration.yaml`).
-2. If you do not have a `custom_components` directory (folder) there, you need to create it.
-3. In the `custom_components` directory (folder) create a new folder called `tplink_deco`.
-4. Download _all_ the files from the `custom_components/tplink_deco/` directory (folder) in this repository.
-5. Place the files you downloaded in the new directory (folder) you created.
-6. Restart Home Assistant
-
-When updating manually, back up the existing integration directory, use all
+When restoring a previous release, back up the existing integration directory, use all
 files from the same published release (including new modules and translation
 files), and restart Home Assistant fully. Do not delete the configured
 integration or its entity registry to update the files. Do not mix files from
@@ -668,123 +1026,124 @@ different releases or copy an extra nested `tplink_deco` directory.
 
 <!-- ha-marketplace:exclude-end -->
 
+### Switch from the original repository
+
+Both repositories use the same domain, `tplink_deco`, and cannot be installed
+side by side. If Marketplace says **TP-Link Deco is in use**, cancel the
+uninstall prompt rather than deleting the integration and its entities. Read
+the [migration guide](https://github.com/dkwolf1/ha-deco/wiki/Installation#switching-from-the-original-repository)
+first.
+
 ## Configuration (Important! Please Read)
 
-Config is done in the HA integrations UI.
+Open **Settings > Devices & services > TP-Link Deco** to configure your mesh.
+See the [configuration guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration)
+for connection settings, polling, trackers, optional controls, and logs.
 
-[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tplink_deco)
+### Login credentials
 
-### Host
+Use the username `admin` with the TP-Link **owner** password. The integration
+uses the local Deco web login, not the email address used by the mobile app.
 
-The IP address of the main deco which you visit in the browser to see the web admin page. Example: `http://192.168.0.1`. Some decos use https, so if you have trouble connection, try using `https` e.g. `https://192.168.0.1`.
+#### Manager account
 
-### Login Credentials
+Use a separate manager account for day-to-day use of the Deco app. Manager
+credentials do not work in the integration. Owner logins in the app or browser
+can interrupt the integration's session. See the [login guide](https://github.com/dkwolf1/ha-deco/wiki/Installation#recommended-account-arrangement).
 
-The login credentials **MUST** be the deco **owner** credentials and the username should be left as **admin**. Manager credentials will **NOT** work.
+### HTTPS and certificate fingerprints
 
-Also whenever the owner logs in, all other sessions for the owner will be logged out. So if you log in with the owner credentials in the mobile app, it will cause the integration to be logged out, sometimes resulting in 403 errors. Since the integration has built in retry on auth errors, the integration will re-login, but that will logout your mobile app login session.
+Prefer standard HTTPS verification or an independently verified certificate
+fingerprint. A failed pin check does not fall back to HTTP. Legacy HTTP is
+unencrypted, and HTTPS without verification cannot confirm the Deco's identity.
+See [HTTPS setup and fingerprint replacement](https://github.com/dkwolf1/ha-deco/wiki/Configuration#https-certificate-fingerprint).
 
-Recommend that you create a separate manager account with full permissions to manage the router manually in the mobile app and use the owner credentials only for this integration. If you need to use the owner account to do some manual management, recommend disabling this integration temporarily. Steps to create a manager account:
+### Mesh topology
 
-1. Log out of the deco app
-2. Sign up for a new account with a different email address
-3. Log out of the deco app
-4. Login to original admin account
-5. Go to the "More" section and look for "Managers"
-6. Add the email address of the new account
-7. Log out of the app
-8. Login using the new manager account you've just created
+For a wired satellite with no reported uplink, you can choose its upstream Deco
+under **Mesh topology**. Reported links take priority. Leave the choice blank if
+the upstream Deco is unknown. See the [mesh topology guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#mesh-topology).
 
-### Timeout Seconds
+### DHCP address reservations
 
-How many seconds to wait until request times out. You can increase this if you get a lot of timeout errors from your router.
+In **v4.7.0**, supported Deco meshes can expose a DHCP reservations table,
+`reserved_ip` on client trackers, and the main Deco's **Operating mode**.
+Reading does not require the experimental write option.
 
-Note: The router also has its own timeout so increasing this may not help.
+Adding a client's current IPv4 address and, since **v4.8.0**, removing a
+reservation are **experimental and off by default**. Both require a
+supported Deco in router mode that provides DHCP. Removing a reservation
+requires explicit confirmation. **Adding or removing a reservation may
+briefly interrupt Wi-Fi.** See the
+[DHCP reservations guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#dhcp-reservations).
 
-### Timeout Error Retry Count
+### Satellite CPU and memory
 
-How many times to retry timeout errors for one request. You can increase this if you get a lot of timeout errors from your router.
+Since **v4.8.0**, supported satellites can expose their own CPU and memory
+sensors. Enable them per node in **Satellite performance (experimental)**.
+Home Assistant can retrieve the HTTPS fingerprints without signing in;
+verify them before confirming. Tested on X50 and M4R satellites. See the
+[satellite performance guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#satellite-performance).
 
-### Verify SSL Certificate
+## Entities
 
-Turn off this config option if your browser gives you a warning that the SSL certificate is self-signed when you visit the router host IP in your browser.
+<a name="-entities"></a>
 
-### Client Name Prefix
+Find trackers, sensors, diagnostics, and controls on each Deco's device page.
+Some entities are disabled by default. See the
+[entity reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions)
+or use the separate [Deco Lovelace card](https://github.com/dkwolf1/ha-tplink-card)
+to display the mesh in a dashboard.
 
-Prefix to prepend to client name. Example: Value of "Client" for "Laptop" client will result in "Client Laptop".
+<a name="notify-on-new-entities"></a>
 
-### Client Name Postfix
+See the [new tracker notification example](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#notify-when-a-client-tracker-is-created)
+for an automation that runs when Home Assistant registers a tracker.
 
-Postfix to append to client name. Example: Value of "Client" for "Laptop" client will result in "Laptop Client".
+## Actions
 
-### Deco Name Prefix
+Use **Developer tools > Actions**, a script, or an automation. The
+[action reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#actions)
+lists data parameters and runnable examples.
 
-Prefix to prepend to deco name. Example: Value of "Deco" for "Living Room" deco will result in "Deco Living Room".
+<a name="-services"></a>
+<a name="-actions-services"></a>
 
-### Deco Name Postfix
+### Schedule Wi-Fi scans and optimization
 
-Postfix to append to deco name. Example: Value of "Deco" for "Living Room" deco will result in "Living Room Deco".
+See the [Wi-Fi automation blueprint and YAML example](https://github.com/dkwolf1/ha-deco/wiki/Configuration#import-the-wi-fi-optimization-blueprint)
+for scheduled scans, optional optimization, and channel-change notifications.
+Optimization can briefly disconnect Wi-Fi.
 
-### Disable new entities
+### Check mesh health
 
-If you prefer new entities to be disabled by default:
+**Check mesh health** reports ping replies and response times from Home
+Assistant to each Deco. It does not measure internet speed or Wi-Fi
+interference. The last result is restored after a restart or integration
+reload; no new check runs automatically.
+See the [mesh check guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#mesh-health-check).
 
-1. In the Home Assistant (HA) UI go to "Configuration"
-2. Click "Integrations"
-3. Click the three dots in the bottom right corner fo the TP-Link Deco integration
-4. Click "System options"
-5. Disable "Enable newly added entities"
+## Troubleshooting
 
-## Notify on new entities
+- [Installation and migration](https://github.com/dkwolf1/ha-deco/wiki/Installation)
+- [Wrong or missing clients and other common errors](https://github.com/dkwolf1/ha-deco/wiki/Troubleshooting)
+- [Syslog setup, limits and troubleshooting](https://github.com/dkwolf1/ha-deco/wiki/Syslog)
+- [Collect diagnostics before opening a bug](https://github.com/dkwolf1/ha-deco/wiki/Diagnostics-and-Bug-Reports)
 
-You can get notified by new entities by listening to the `entity_registry_updated` event. Here's an example automation:
+### Timeout error
 
-```yaml
-- alias: Notify New Wifi Device
-  mode: parallel
-  max: 100
-  trigger:
-    - platform: event
-      event_type: entity_registry_updated
-      event_data:
-        action: create
-  variables:
-    id: "{{ trigger.event.data.entity_id }}"
-  condition:
-    - condition: template
-      value_template: "{{ id.split('.')[0] == 'device_tracker' }}"
-    - condition: template
-      value_template: "{{ id in integration_entities('tplink_deco') }}"
-  action:
-    - alias: Wait a little while to make sure the entity has updated with new state
-      wait_template: "{{ states(id) not in ['unknown', 'unavailable'] }}"
-      timeout:
-        minutes: 1
-    - service: notify.mobile_app_phone
-      data:
-        title: "{{ state_attr(id, 'friendly_name') or id }} connected to WiFi"
-        message: >-
-          {{ id }} connected to
-          {{ state_attr(id, 'interface') }}
-          {{
-            state_attr(id, 'connection_type')
-              | regex_replace('band', '')
-              | regex_replace('_', '.')
-              | regex_replace('$', 'G')
-          }}
-          through
-          {{ state_attr(id, 'deco_device') }}
-        data:
-          group: wifi-new-device
-          clickAction: "entityId:{{ id }}"
-```
+Check the main Deco address, local network reachability and whether another
+owner session is open. See [timeouts and slow polling](https://github.com/dkwolf1/ha-deco/wiki/Troubleshooting#timeouts-and-slow-polling).
 
-Resulting notification looks like:
+## Credits and support
 
-```yaml
-title: "Amos Phone connected to WiFi"
-message: "device_tracker.amos_phone_wifi connected to main 5G through Guest Room"
-```
+Thanks to [Amos Yuen](https://github.com/amosyuen) for the
+[original integration](https://github.com/amosyuen/ha-tplink-deco), and to
+[@oncleben31](https://github.com/oncleben31) and [@Ludeeus](https://github.com/ludeeus)
+for the [Cookiecutter](https://github.com/oncleben31/cookiecutter-homeassistant-custom-component)
+and [integration blueprint](https://github.com/custom-components/integration_blueprint)
+templates. Thanks to [Roy (@HiDiHo01)](https://github.com/HiDiHo01) for proposing
+HTTPS fingerprint verification, and to all [contributors](https://github.com/dkwolf1/ha-deco/graphs/contributors).
 
 ## Tested Devices
 
@@ -812,7 +1171,7 @@ including numeric values returned as strings by the legacy API.
 
 ## Upstream contributions
 
-Upstream fixes now target [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco); amosyuen/ha-tplink-deco has been unmaintained since v3.15.3. New proposal branches live in [rjullien/ha-deco](https://github.com/rjullien/ha-deco), branched from dkwolf1/ha-deco `main`. The existing rules remain: one problem per PR, at most one new PR per week and only after earlier ones got an answer. The PR text stays in `upstream-prs/`. The Devin token cannot open PRs upstream: the owner opens them from the compare link. The weekly Devin check updates the Status column.
+This table is a historical record. Future contributions to [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco) go through [rjullien/ha-deco](https://github.com/rjullien/ha-deco), not this repository.
 
 | PR                                                                                                                    | Branch                                                                                                                                                                            | Text                                                                                        | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -908,3 +1267,4 @@ Code template was mainly taken from [@Ludeeus](https://github.com/ludeeus)'s [in
 ## Support
 
 If you find ha-deco useful, you can [support its maintenance on Ko-fi](https://ko-fi.com/dkw1988).
+[Contributing guidelines](CONTRIBUTING.md) · [Report an issue](https://github.com/dkwolf1/ha-deco/issues) · [Support on Ko-fi](https://ko-fi.com/dkw1988)

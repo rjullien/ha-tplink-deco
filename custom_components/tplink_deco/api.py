@@ -3,6 +3,7 @@ import base64
 import gzip
 import hashlib
 import io
+from ipaddress import IPv4Address
 import json
 import logging
 from pathlib import PurePosixPath
@@ -27,6 +28,9 @@ import homeassistant.util.ssl as ssl
 
 from .const import DEFAULT_TIMEOUT_ERROR_RETRIES
 from .const import DEFAULT_TIMEOUT_SECONDS
+from .const import OPERATING_MODE_ACCESS_POINT
+from .const import OPERATING_MODE_ROUTER
+from .const import OPERATING_MODE_UNKNOWN
 from .exceptions import EmptyDataException
 from .exceptions import ForbiddenException
 from .exceptions import LoginForbiddenException
@@ -36,6 +40,9 @@ from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .exceptions import UnsupportedFirmwareException
 from .system_log import SystemLogLevel
+from .tls import DecoTlsPinError
+from .tls import is_https_origin
+from .tls import normalize_tls_fingerprint
 
 AES_KEY_BYTES = 16
 MIN_AES_KEY = 10 ** (AES_KEY_BYTES - 1)
@@ -75,6 +82,23 @@ def _log_raw(context: str, data: Any) -> None:
             context,
             json.dumps(_redact_raw_response(data), ensure_ascii=False),
         )
+
+
+class _DecoHttpStatusError(aiohttp.ClientResponseError):
+    """Keep the HTTP status without a session URL, headers, or reason text."""
+
+    def __init__(self, status: int) -> None:
+        super().__init__(request_info=None, history=(), status=status)
+
+    def __str__(self) -> str:
+        return f"HTTP {self.status}"
+
+
+def _raise_for_http_status(response: aiohttp.ClientResponse) -> None:
+    try:
+        response.raise_for_status()
+    except aiohttp.ClientResponseError as err:
+        raise _DecoHttpStatusError(err.status) from None
 
 
 def _decode_system_log(body: bytes) -> str:
@@ -203,6 +227,24 @@ def aes_decrypt(key: bytes, iv: bytes, ciphertext: bytes) -> bytes:
     return plaintext
 
 
+class ReservationPreconditionError(ValueError):
+    """The reservation was not sent because a precondition failed."""
+
+    def __init__(self, translation_key: str) -> None:
+        super().__init__(translation_key)
+        self.translation_key = translation_key
+
+
+def normalize_mac(mac: object) -> str | None:
+    """Return a MAC address as upper-case colon notation, or None if invalid."""
+    if not isinstance(mac, str):
+        return None
+    key = mac.replace("-", "").replace(":", "").upper()
+    if not re.fullmatch(r"[0-9A-F]{12}", key):
+        return None
+    return ":".join(key[i : i + 2] for i in range(0, 12, 2))
+
+
 def check_data_error_code(context, data):
     error_code = data.get("error_code") or data.get("errorcode")
     if error_code:
@@ -223,11 +265,14 @@ class TplinkDecoApi:
         verify_ssl: bool,
         timeout_error_retries: int = DEFAULT_TIMEOUT_ERROR_RETRIES,
         timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+        *,
+        tls_fingerprint: str | None = None,
     ) -> None:
         self._host = host
         self._username = username
         self._password = password
         self._session = session
+        self._operation_lock = asyncio.Lock()
         self._timeout_error_retries = timeout_error_retries
         self._timeout_seconds = timeout_seconds
         # MD5(username+password) is required by the TP-Link Deco protocol for
@@ -265,8 +310,19 @@ class TplinkDecoApi:
         # Lock to serialize all requests to the Deco management API.
         # The Deco firmware cannot handle concurrent admin requests reliably.
         self._request_lock = asyncio.Lock()
-
-        if verify_ssl:
+        self._tls_pin = None
+        if tls_fingerprint is not None:
+            if not is_https_origin(host) or verify_ssl is not False:
+                raise ValueError(
+                    "Deco TLS pin requires an HTTPS origin and pin-only verification."
+                )
+            self._host = host.rstrip("/")
+            self._tls_pin = aiohttp.Fingerprint(
+                bytes.fromhex(normalize_tls_fingerprint(tls_fingerprint))
+            )
+        if self._tls_pin is not None:
+            self._ssl_context = self._tls_pin
+        elif verify_ssl:
             self._ssl_context = None
         else:
             context = ssl.get_default_no_verify_context()
@@ -307,13 +363,15 @@ class TplinkDecoApi:
             raise err
 
     # Reboot decos.
-    async def async_reboot_decos(self, deco_macs) -> dict:
-        """Reboot specified Deco nodes (serialized through the request lock)."""
-        return await self._async_call_with_retry(
-            self._async_reboot_decos_inner, deco_macs
-        )
+    async def async_reboot_decos(self, deco_macs, *, retry: bool = True) -> None:
+        async with self._operation_lock:
+            if retry:
+                await self._async_call_with_retry(self._async_reboot_decos, deco_macs)
+            else:
+                async with self._request_lock:
+                    await self._async_reboot_decos(deco_macs)
 
-    async def _async_reboot_decos_inner(self, deco_macs) -> dict:
+    async def _async_reboot_decos(self, deco_macs) -> None:
         await self.async_login_if_needed()
 
         context = f"Reboot Decos {deco_macs}"
@@ -453,14 +511,13 @@ class TplinkDecoApi:
         cookies = dict([self._cookie.split("=", 1)]) if self._cookie else {}
         try:
             async with asyncio.timeout(self._timeout_seconds):
-                response = await self._session.post(
+                response = await self._async_http_post(
                     self._log_export_url(),
                     params={"form": "save_log"},
                     data=form,
                     cookies=cookies,
-                    ssl=self._ssl_context,
                 )
-                response.raise_for_status()
+                _raise_for_http_status(response)
                 if response.content_type == "text/plain":
                     body = await response.read()
                     return await asyncio.to_thread(_decode_system_log, body)
@@ -538,6 +595,232 @@ class TplinkDecoApi:
         except Exception as err:
             _LOGGER.error("%s parse response error=%s", context, err)
             raise err
+
+    async def async_list_address_reservations(self) -> dict[str, Any]:
+        """Read the DHCP address reservations without modifying them."""
+        async with self._operation_lock:
+            return await self._async_call_with_retry(
+                self._async_list_address_reservations
+            )
+
+    async def _async_list_address_reservations(
+        self, *, strict: bool = False
+    ) -> dict[str, Any]:
+        await self.async_login_if_needed()
+        if self._outer_id is not None:
+            raise UnsupportedFirmwareException(
+                "Address reservations are not supported on legacy firmware"
+            )
+        response = await self._async_client_request(
+            "List address reservations", "addr_reservation", {"operation": "getlist"}
+        )
+        result = response.get("result")
+        if not isinstance(result, dict):
+            raise UnexpectedApiException(
+                "Deco returned an invalid address reservation list"
+            )
+        # Some firmware omits the list or returns an empty object when it is empty.
+        entries = result.get("reservation_list")
+        max_count = result.get("reservation_list_max_count")
+        if strict and "reservation_list" not in result and type(max_count) is not int:
+            raise UnexpectedApiException("Deco did not report a reservation table")
+        if strict and "reservation_list" in result and entries is None:
+            raise UnexpectedApiException(
+                "Deco returned an incomplete reservation table"
+            )
+        if entries is None or entries == {}:
+            entries = []
+        if not isinstance(entries, list):
+            raise UnexpectedApiException(
+                "Deco returned an invalid address reservation list"
+            )
+
+        reservations = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            mac = normalize_mac(entry.get("mac"))
+            ip = entry.get("ip")
+            if mac is None or not isinstance(ip, str):
+                continue
+            try:
+                address = IPv4Address(ip)
+            except ValueError:
+                continue
+            reservations.append({"mac": mac, "ip": str(address)})
+
+        if strict and len(reservations) != len(entries):
+            raise UnexpectedApiException(
+                "Deco returned an incomplete reservation table"
+            )
+        _LOGGER.debug("List address reservations count=%d", len(reservations))
+        return {
+            "reservations": reservations,
+            "max_count": (
+                max_count
+                if isinstance(max_count, int) and not isinstance(max_count, bool)
+                else None
+            ),
+        }
+
+    async def async_reserve_current_ip(
+        self, mac: str
+    ) -> tuple[str, bool, dict[str, Any]]:
+        """Add one reservation using the client's live address, then verify it."""
+        key = normalize_mac(mac)
+        if key is None or key == "00:00:00:00:00:00" or int(key[:2], 16) & 1:
+            raise ReservationPreconditionError("reservation_client_required")
+        async with self._operation_lock:
+            async with self._request_lock:
+                await self._async_check_reservation_mode()
+                table = await self._async_list_address_reservations(strict=True)
+                response = await self._async_client_request(
+                    "Read client address",
+                    "client_list",
+                    {"operation": "read", "params": {"device_mac": "default"}},
+                )
+                result = response.get("result")
+                clients = (
+                    result.get("client_list") if isinstance(result, dict) else None
+                )
+                if not isinstance(clients, list):
+                    raise UnexpectedApiException("Deco returned an invalid client list")
+                matches = [
+                    client
+                    for client in clients
+                    if isinstance(client, dict)
+                    and normalize_mac(client.get("mac")) == key
+                ]
+                if len(matches) != 1 or matches[0].get("online", True) is not True:
+                    raise ReservationPreconditionError("reservation_client_offline")
+                ip = matches[0].get("ip")
+                try:
+                    if not isinstance(ip, str):
+                        raise ValueError
+                    address = IPv4Address(ip)
+                except ValueError:
+                    raise ReservationPreconditionError(
+                        "reservation_ipv4_required"
+                    ) from None
+                if (
+                    address.is_unspecified
+                    or address.is_loopback
+                    or address.is_link_local
+                    or address.is_multicast
+                    or address.is_reserved
+                ):
+                    raise ReservationPreconditionError("reservation_ipv4_required")
+
+                existing = [row for row in table["reservations"] if row["mac"] == key]
+                if any(row["ip"] != ip for row in existing):
+                    raise ReservationPreconditionError("reservation_existing_client")
+                if any(
+                    row["ip"] == ip and row["mac"] != key
+                    for row in table["reservations"]
+                ):
+                    raise ReservationPreconditionError("reservation_address_taken")
+                if existing:
+                    return ip, False, table
+                limit = table["max_count"]
+                if limit is not None and len(table["reservations"]) >= limit:
+                    raise ReservationPreconditionError("reservation_table_full")
+
+                # Do not retry the write: a lost response may follow a successful add.
+                await self._async_client_request(
+                    "Add address reservation",
+                    "addr_reservation",
+                    {
+                        "operation": "add",
+                        "params": {
+                            "reservation_list": [
+                                {"mac": key.replace(":", "-"), "ip": ip}
+                            ]
+                        },
+                    },
+                )
+                table = await self._async_list_address_reservations(strict=True)
+                if {"mac": key, "ip": ip} not in table["reservations"]:
+                    raise UnexpectedApiException(
+                        "Deco did not verify the new reservation"
+                    )
+                return ip, True, table
+
+    async def async_remove_address_reservation(
+        self, mac: str
+    ) -> tuple[str | None, bool, dict[str, Any]]:
+        """Remove one existing reservation and verify the resulting table."""
+        key = normalize_mac(mac)
+        if key is None or key == "00:00:00:00:00:00" or int(key[:2], 16) & 1:
+            raise ReservationPreconditionError("reservation_client_required")
+        async with self._operation_lock:
+            async with self._request_lock:
+                await self._async_check_reservation_mode()
+                table = await self._async_list_address_reservations(strict=True)
+                matches = [row for row in table["reservations"] if row["mac"] == key]
+                if not matches:
+                    return None, False, table
+                if len(matches) != 1:
+                    raise UnexpectedApiException("Deco returned ambiguous reservations")
+                # A lost response may follow a successful removal; never replay the write.
+                await self._async_client_request(
+                    "Remove address reservation",
+                    "addr_reservation",
+                    {
+                        "operation": "remove",
+                        "params": {"reservation_list": [key.replace(":", "-")]},
+                    },
+                )
+                table = await self._async_list_address_reservations(strict=True)
+                if any(row["mac"] == key for row in table["reservations"]):
+                    raise UnexpectedApiException(
+                        "Deco did not verify reservation removal"
+                    )
+                return matches[0]["ip"], True, table
+
+    async def _async_check_reservation_mode(self) -> None:
+        """Only allow writes when the Deco confirms router mode."""
+        mode = await self._async_get_operating_mode()
+        if mode == OPERATING_MODE_ACCESS_POINT:
+            raise ReservationPreconditionError("reservation_access_point")
+        if mode != OPERATING_MODE_ROUTER:
+            raise ReservationPreconditionError("reservation_mode_unknown")
+
+    async def async_get_operating_mode(self) -> str:
+        """Read the mesh operating mode without changing any settings."""
+        async with self._operation_lock:
+            async with self._request_lock:
+                return await self._async_get_operating_mode()
+
+    async def _async_get_operating_mode(self) -> str:
+        try:
+            await self.async_login_if_needed()
+            if self._outer_id is not None:
+                return OPERATING_MODE_UNKNOWN
+            response = await self._async_admin_request(
+                "Read Deco operating mode", "device", "mode", {"operation": "read"}
+            )
+        except (
+            aiohttp.ClientError,
+            EmptyDataException,
+            ForbiddenException,
+            LoginForbiddenException,
+            LoginInvalidException,
+            TimeoutException,
+            TransientConnectionException,
+            UnexpectedApiException,
+            KeyError,
+            TypeError,
+            ValueError,
+        ):
+            return OPERATING_MODE_UNKNOWN
+        result = response.get("result")
+        mode = result.get("sysmode") if isinstance(result, dict) else None
+        mode = mode.strip().casefold() if isinstance(mode, str) else None
+        if mode in {"ap", "mobile_ap"}:
+            return OPERATING_MODE_ACCESS_POINT
+        if mode == "router":
+            return OPERATING_MODE_ROUTER
+        return OPERATING_MODE_UNKNOWN
 
     async def async_set_client_blocked(
         self, mac: str, blocked: bool, name: str = "ha-deco test client"
@@ -690,12 +973,19 @@ class TplinkDecoApi:
     async def _async_client_request(
         self, context: str, form: str, payload: dict
     ) -> dict:
+        return await self._async_admin_request(context, "client", form, payload)
+
+    async def _async_admin_request(
+        self, context: str, endpoint: str, form: str, payload: dict
+    ) -> dict:
         response = await self._async_post(
             context,
-            f"{self._host}/cgi-bin/luci/;stok={self._stok}/admin/client",
+            f"{self._host}/cgi-bin/luci/;stok={self._stok}/admin/{endpoint}",
             params={"form": form},
             data=self._encode_payload(payload),
         )
+        if not isinstance(response, dict):
+            raise UnexpectedApiException(f"{context}: invalid response from Deco")
         data = (
             self._decrypt_data(context, response["data"])
             if "data" in response
@@ -763,22 +1053,23 @@ class TplinkDecoApi:
 
     async def async_login(self):
         if self._login_future is not None:
-            await self._login_future
+            await asyncio.shield(self._login_future)
             return
 
         self._login_future = asyncio.get_running_loop().create_future()
         try:
             await self._async_login()
             self._login_future.set_result(True)
+        except asyncio.CancelledError:
+            self._login_future.cancel()
+            raise
         except Exception as err:
             self._login_future.set_exception(err)
-            raise err
+            raise
         finally:
-            # Await future to suppress future exception was never retrieved error
-            try:
-                await self._login_future
-            except Exception:
-                pass
+            # Retrieve the error even when no other request is waiting for login.
+            if self._login_future.done() and not self._login_future.cancelled():
+                self._login_future.exception()
             self._login_future = None
 
     async def _async_login(self):
@@ -886,16 +1177,32 @@ class TplinkDecoApi:
             encoded.append(alphabet[(left_code ^ right_code) % len(alphabet)])
         return "".join(encoded)
 
+    async def _async_http_post(self, url: str, **kwargs):
+        """Use one TLS policy for every request, including the login and log export."""
+        if self._tls_pin is not None:
+            kwargs["allow_redirects"] = False
+        try:
+            response = await self._session.post(url, ssl=self._ssl_context, **kwargs)
+        except aiohttp.ServerFingerprintMismatch:
+            raise DecoTlsPinError("tls_pin_mismatch") from None
+        except aiohttp.ClientSSLError:
+            if self._tls_pin is None:
+                raise
+            raise DecoTlsPinError("tls_pin_handshake") from None
+        if self._tls_pin is not None and 300 <= response.status < 400:
+            response.release()
+            raise DecoTlsPinError("tls_pin_redirect")
+        return response
+
     async def _async_outer_post(self, params: dict[str, Any], data: str = ""):
         """POST a web-UI session request without applying outer encryption."""
         headers = {CONTENT_TYPE: "application/x-www-form-urlencoded; charset=UTF-8"}
         async with asyncio.timeout(self._timeout_seconds):
-            return await self._session.post(
+            return await self._async_http_post(
                 f"{self._host}/",
                 params=params,
                 data=data,
                 headers=headers,
-                ssl=self._ssl_context,
             )
 
     async def _async_outer_login(self):
@@ -903,7 +1210,7 @@ class TplinkDecoApi:
         response = await self._async_outer_post({"code": 7, "asyn": 1})
         challenge_text = await response.text()
         if response.status != 401:
-            response.raise_for_status()
+            _raise_for_http_status(response)
         challenge = challenge_text.rstrip("\r\n").split("\r\n")
         if len(challenge) < 5:
             challenge = challenge_text.rstrip("\r\n").splitlines()
@@ -912,13 +1219,13 @@ class TplinkDecoApi:
 
         response = await self._async_outer_post({"code": 16, "asyn": 0}, data="enable")
         enable_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         if not enable_text.startswith("00000"):
             raise UnexpectedApiException("Could not enable outer session encryption")
 
         response = await self._async_outer_post({"code": 16, "asyn": 0}, data="get")
         key_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         key_data = key_text.rstrip("\r\n").split("\r\n")
         if len(key_data) < 4:
             key_data = key_text.rstrip("\r\n").splitlines()
@@ -962,7 +1269,7 @@ class TplinkDecoApi:
             data=f"set {encoded_aes_key}",
         )
         set_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         if not set_text.startswith("00000"):
             self._clear_outer_auth()
             raise UnexpectedApiException("Could not install outer session AES key")
@@ -1034,15 +1341,14 @@ class TplinkDecoApi:
                 _LOGGER.warning("Could not parse session cookie")
         try:
             async with asyncio.timeout(self._timeout_seconds):
-                response = await self._session.post(
+                response = await self._async_http_post(
                     url,
                     params=params,
                     data=data,
                     headers=headers,
                     cookies=request_cookies,  # Gebruik de cookies parameter
-                    ssl=self._ssl_context,
                 )
-                response.raise_for_status()
+                _raise_for_http_status(response)
 
                 # Some Deco firmwares 307-redirect every http:// request to
                 # https:// on the same host. aiohttp >= 3.14 (HA 2026.7+)
@@ -1127,10 +1433,9 @@ class TplinkDecoApi:
             is_client_list = params is not None and params.get("form") == "client_list"
             if err.status >= 500 and is_client_list:
                 _LOGGER.debug(
-                    "%s server response error: HTTP %s (%s)",
+                    "%s server response error: HTTP %s",
                     context,
                     err.status,
-                    err.message,
                 )
             else:
                 _LOGGER.error(

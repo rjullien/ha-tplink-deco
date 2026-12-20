@@ -1,36 +1,184 @@
 {
   "entity": {
+    "switch": {
+      "wifi_guest_switch": {
+        "name": "Gjeste-Wi-Fi"
+      },
+      "wifi_iot_switch": {
+        "name": "IoT-Wi-Fi 2,4 GHz"
+      }
+    },
+    "sensor": {
+      "operating_mode": {
+        "name": "Driftsmodus",
+        "state": {
+          "router": "Ruter",
+          "access_point": "Aksesspunkt",
+          "unknown": "Ukjent"
+        }
+      },
+      "address_reservations": {
+        "name": "DHCP-adressereservasjoner"
+      },
+      "mesh_health_last_check": {
+        "name": "Siste mesh-kontroll"
+      },
+      "satellite_cpu_usage": {
+        "name": "CPU-bruk (satellitt)"
+      },
+      "satellite_mem_usage": {
+        "name": "Minnebruk (satellitt)"
+      },
+      "wifi_channel": {
+        "name": "Wi-Fi-kanal {band}"
+      },
+      "wifi_channel_width": {
+        "name": "Wi-Fi-kanalbredde {band}"
+      }
+    },
     "select": {
       "client_access": {
         "name": "Klienttilgang: 1. Velg klient",
-        "state": { "select_client": "Velg en klient" }
+        "state": {
+          "select_client": "Velg en klient"
+        }
       },
       "client_to_rename": {
         "name": "Klientnavn: 1. Velg klient",
-        "state": { "select_client": "Velg en klient" }
+        "state": {
+          "select_client": "Velg en klient"
+        }
       }
     },
     "text": {
-      "new_client_name": { "name": "Klientnavn: 2. Nytt navn" }
+      "new_client_name": {
+        "name": "Klientnavn: 2. Nytt navn"
+      }
     },
     "button": {
-      "block_client": { "name": "Klienttilgang: 2. Blokker" },
-      "unblock_client": { "name": "Klienttilgang: 3. Opphev blokkering" },
+      "mesh_health_check": {
+        "name": "Kontroller mesh-nettverket"
+      },
+      "reboot_deco": {
+        "name": "Start Deco på nytt"
+      },
+      "reboot_mesh": {
+        "name": "Start Deco-nettverket på nytt"
+      },
+      "wifi_scan": {
+        "name": "Skann Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimaliser Wi-Fi"
+      },
+      "block_client": {
+        "name": "Klienttilgang: 2. Blokker"
+      },
+      "unblock_client": {
+        "name": "Klienttilgang: 3. Opphev blokkering"
+      },
       "refresh_client_block_list": {
         "name": "Klienttilgang: 4. Oppdater listen"
       },
-      "rename_client": { "name": "Klientnavn: 3. Bruk" }
+      "rename_client": {
+        "name": "Klientnavn: 3. Bruk"
+      }
+    }
+  },
+  "services": {
+    "remove_dhcp_reservation": {
+      "name": "Fjern DHCP-reservasjon (eksperimentelt)",
+      "description": "Krever en Deco i rutermodus som leverer DHCP. Fjerning kan avbryte Wi-Fi kortvarig.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientsporer",
+          "description": "Velg klienten du vil fjerne reservasjonen for."
+        },
+        "confirm": {
+          "name": "Bekreft fjerning",
+          "description": "Jeg vil fjerne denne reservasjonen."
+        }
+      }
+    },
+    "reserve_current_ip": {
+      "name": "Reserver klientens nåværende IP-adresse (eksperimentelt)",
+      "description": "Krever en Deco i rutermodus som leverer DHCP. Eksisterende reservasjoner erstattes ikke. En ny DHCP-reservasjon kan avbryte Wi-Fi kortvarig.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientsporing",
+          "description": "Velg en tilkoblet klient, ikke en Deco-node."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "reservation_client_required": {
+      "message": "Velg en TP-Link Deco-klientsporing, ikke en Deco-node."
+    },
+    "reservation_client_offline": {
+      "message": "Velg en klient som Deco rapporterer som tilkoblet."
+    },
+    "reservation_ipv4_required": {
+      "message": "Klienten har ingen brukbar IPv4-adresse."
+    },
+    "reservation_existing_client": {
+      "message": "Klienten har allerede en annen reservasjon. Den ble ikke endret."
+    },
+    "reservation_address_taken": {
+      "message": "Denne IPv4-adressen er allerede reservert for en annen klient."
+    },
+    "reservation_table_full": {
+      "message": "Reservasjonstabellen til Deco er full."
+    },
+    "reservation_mode_unknown": {
+      "message": "Kunne ikke bekrefte rutermodus. Ingen endring ble sendt."
+    },
+    "reservation_unsupported": {
+      "message": "Denne Deco-fastvaren støtter ikke endring av DHCP-reservasjoner."
+    },
+    "reservation_not_verified": {
+      "message": "Deco bekreftet ikke endringen. Sjekk Deco-appen før du prøver igjen."
+    },
+    "reservation_writes_disabled": {
+      "message": "Aktiver eksperimentelle endringer i DHCP-reservasjoner i Deco-innstillingene først."
+    },
+    "reservation_access_point": {
+      "message": "Deco er i aksesspunktmodus. Administrer DHCP-reservasjoner på hovedruteren."
+    },
+    "reboot_press_again": {
+      "message": "Ingen omstart er sendt. Trykk på samme knapp igjen innen {seconds} sekunder for å starte {count} tilkoblede Deco-noder på nytt. Nettverket kan bli kortvarig frakoblet."
+    },
+    "reboot_unavailable": {
+      "message": "Omstart er utilgjengelig. Kontroller at polling er på og at Deco-nodene er tilkoblet."
+    },
+    "reboot_not_verified": {
+      "message": "Omstarten ble ikke bekreftet. Deco kan allerede være i ferd med å starte på nytt. Vent på tilkobling før du prøver igjen."
+    },
+    "iot_wifi_band_unsupported": {
+      "message": "Denne bryteren støtter bare IoT-Wi-Fi på 2,4 GHz. Bruk Deco-appen for andre bånd."
+    },
+    "optional_wifi_unverified": {
+      "message": "Endringen kunne ikke bekreftes. Sjekk statusen i Deco-appen før du prøver igjen."
+    },
+    "optional_wifi_unavailable": {
+      "message": "Wi-Fi-bryteren er utilgjengelig. Sjekk hoved-Deco og at avlesning er aktivert."
     }
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
+      "tls_fingerprint": {
+        "title": "Stol på Deco-ens HTTPS-sertifikat",
+        "description": "Home Assistant hentet HTTPS-sertifikatet fra {host} uten å logge inn. SHA-256: {fingerprint}. Første henting bekrefter ikke enhetens identitet. Sammenlign med et uavhengig bekreftet fingeravtrykk før du godtar det. Fingeravtrykkontroll erstatter vanlig sertifikatkontroll.",
         "data": {
-          "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
-          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
-          "username": "Brukernavn",
-          "password": "Passord"
+          "trust_tls_fingerprint": "Stol på dette HTTPS-fingeravtrykket"
+        }
+      },
+      "user": {
+        "title": "Trinn 1 av 3: Tilkobling",
+        "description": "Velg hvordan Home Assistant kobler til Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (kryptert)",
+          "connection_http": "HTTP (eldre metode)"
         }
       },
       "reauth_confirm": {
@@ -39,20 +187,377 @@
           "username": "Brukernavn",
           "password": "Passord"
         }
-      }
-    },
-    "error": {}
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "TP-Link Deco",
+      },
+      "setup_polling": {
+        "title": "Trinn 2 av 3: Klienter og oppdatering",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
-          "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
-          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Vis avanserte oppdateringsvalg"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Avanserte oppdateringsvalg",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_topology": {
+        "title": "Mesh-topologi",
+        "menu_options": {
+          "setup_finish": "Fullfør oppsett",
+          "topology": "Angi Ethernet-forbindelse"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Velg en kablet satellitt uten rapportert forbindelse, eller endre et lagret valg.",
+        "data": {
+          "uplink_satellite": "Kablet satellitt"
+        }
+      },
+      "topology_parent": {
+        "title": "Angi Ethernet-forbindelse",
+        "description": "Ethernet-forbindelse for {satellite}\n\nVelg overordnet Deco bare hvis du kjenner den. Rapporterte forbindelser har alltid forrang. La feltet stå tomt for kun automatisk oppdagelse.",
+        "data": {
+          "uplink_parent": "Overordnet Deco",
+          "forget_uplink": "Fjern lagret forbindelse"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-forbindelse å konfigurere",
+        "description": "Ingen kablede satellitter trenger en manuell forbindelse i gjeldende data."
+      },
+      "setup_finish": {
+        "title": "Trinn 3 av 3: Fullfør",
+        "description": "Deco svarte. Valgfrie funksjoner kan aktiveres i innstillingene."
+      },
+      "connection_https": {
+        "title": "HTTPS (kryptert)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord",
+          "tls_mode": "Sertifikatkontroll"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (eldre metode)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
           "username": "Brukernavn",
           "password": "Passord"
         }
+      },
+      "connection_unverified": {
+        "title": "HTTPS uten sertifikatkontroll",
+        "description": "Tilkoblingen er kryptert, men Home Assistant kan ikke bekrefte at den kommuniserer med din Deco. Fortsett bare på et lokalt nettverk du stoler på. Et lagret fingeravtrykk fjernes først når du lagrer.",
+        "data": {
+          "confirm_unverified_https": "Jeg aksepterer risikoen ved HTTPS uten sertifikatkontroll"
+        }
+      },
+      "connection_manual": {
+        "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
+      }
+    },
+    "error": {
+      "invalid_topology_uplink": "Velg en gyldig forbindelse i dette mesh-nettet som ikke danner en sløyfe.",
+      "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
+      "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "unverified_https_not_confirmed": "Bekreft at du aksepterer risikoen før du fortsetter.",
+      "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
+      "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
+      "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
+      "tls_pin_redirect": "Endepunktet omdirigerte forespørselen. Bruk den endelige HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-forhandlingen mislyktes. Kontroller HTTPS-adressen og porten.",
+      "connection_requires_http": "Skriv inn en http://-adresse.",
+      "connection_requires_https": "Skriv inn en https://-adresse."
+    }
+  },
+  "options": {
+    "error": {
+      "satellite_performance_selection": "Velg mellom én og åtte satellitter.",
+      "invalid_topology_uplink": "Velg en gyldig forbindelse i dette mesh-nettet som ikke danner en sløyfe.",
+      "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
+      "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "unverified_https_not_confirmed": "Bekreft at du aksepterer risikoen før du fortsetter.",
+      "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
+      "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
+      "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
+      "tls_pin_redirect": "Endepunktet omdirigerte forespørselen. Bruk den endelige HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-forhandlingen mislyktes. Kontroller HTTPS-adressen og porten.",
+      "disable_wifi_before_host_change": "Slå av eksperimentell Wi-Fi-optimalisering før du endrer Deco-adressen.",
+      "connection_requires_http": "Skriv inn en http://-adresse.",
+      "connection_requires_https": "Skriv inn en https://-adresse."
+    },
+    "step": {
+      "satellite_performance": {
+        "title": "Satellittytelse (eksperimentelt)",
+        "menu_options": {
+          "satellite_performance_fetch": "Hent HTTPS-fingeravtrykk",
+          "satellite_performance_manual": "Angi manuelt eller deaktiver",
+          "back_to_settings": "Tilbake til innstillinger"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Hent satellittsertifikater",
+        "description": "Velg opptil åtte satellitter. Home Assistant henter sertifikatene uten å logge inn.",
+        "data": {
+          "performance_satellites": "Satellitter"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Kontroller satellittsertifikatene",
+        "description": "Sammenlign hvert SHA-256-fingeravtrykk med en uavhengig bekreftet verdi. Henting alene bekrefter ikke identiteten. Hvis to vises, står det lagrede først.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Stol på alle viste HTTPS-fingeravtrykk"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Velg en satellitt",
+        "description": "Velg en satellitt for å slå sensorene av eller på.",
+        "data": {
+          "performance_satellite": "Satellitt"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS-sertifikat for {satellite} ({host})",
+        "description": "Skriv inn satellittens bekreftede SHA-256-fingeravtrykk for HTTPS, ikke det for hoved-Decoen eller SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Bekreftet HTTPS-fingeravtrykk",
+          "remove_satellite_performance": "Deaktiver og fjern lagret fingeravtrykk"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Ingen satellitt å konfigurere",
+        "description": "Vent til en satellitt med egen LAN-adresse vises."
+      },
+      "wifi_fingerprint": {
+        "title": "Stol på hoved-Deco",
+        "description": "Home Assistant hentet den offentlige SSH-nøkkelen til `{host}` uten å logge inn. SHA-256: `{fingerprint}`. Bekreft bare på et nettverk du stoler på, og sammenlign med et verifisert fingeravtrykk hvis du har det.",
+        "data": {
+          "trust_fingerprint": "Stol på dette SSH-fingeravtrykket"
+        }
+      },
+      "tls_fingerprint": {
+        "title": "Stol på Deco-ens HTTPS-sertifikat",
+        "description": "Home Assistant hentet HTTPS-sertifikatet fra {host} uten å logge inn. SHA-256: {fingerprint}. Første henting bekrefter ikke enhetens identitet. Sammenlign med et uavhengig bekreftet fingeravtrykk før du godtar det. Fingeravtrykkontroll erstatter vanlig sertifikatkontroll.",
+        "data": {
+          "trust_tls_fingerprint": "Stol på dette HTTPS-fingeravtrykket"
+        }
+      },
+      "init": {
+        "title": "Deco-innstillinger",
+        "menu_options": {
+          "connection": "Tilkobling og sikkerhet",
+          "polling": "Oppdatering og tilstedeværelse",
+          "clients": "Klienter og navn",
+          "wifi": "Wi-Fi",
+          "topology": "Mesh-topologi",
+          "satellite_performance": "Satellittytelse (eksperimentelt)",
+          "logs": "Logger"
+        }
+      },
+      "connection": {
+        "title": "Tilkobling og sikkerhet",
+        "description": "Lagret: {current_method}. Å åpne et annet valg endrer ikke tilkoblingen.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Velg en kablet satellitt uten rapportert forbindelse, eller endre et lagret valg.",
+        "data": {
+          "uplink_satellite": "Kablet satellitt"
+        }
+      },
+      "topology_parent": {
+        "title": "Angi Ethernet-forbindelse",
+        "description": "Ethernet-forbindelse for {satellite}\n\nVelg overordnet Deco bare hvis du kjenner den. Rapporterte forbindelser har alltid forrang. La feltet stå tomt for kun automatisk oppdagelse.",
+        "data": {
+          "uplink_parent": "Overordnet Deco",
+          "forget_uplink": "Fjern lagret forbindelse"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-forbindelse å konfigurere",
+        "description": "Ingen kablede satellitter trenger en manuell forbindelse i gjeldende data."
+      },
+      "polling": {
+        "title": "Oppdatering og tilstedeværelse",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Å legge til eller fjerne en reservasjon kan avbryte Wi-Fi kortvarig."
+        },
+        "title": "Klienter og navn",
+        "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "experimental_dhcp_reservations": "Tillat endringer i DHCP-reservasjoner (eksperimentelt)",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
+          "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
+          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Wi-Fi-navn kan bare leses. Eksperimentelle funksjoner bruker et eget SSH-fingeravtrykk.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering"
+        }
+      },
+      "wifi_details": {
+        "title": "Wi-Fi-optimalisering",
+        "description": "Optimalisering kan endre kanaler og koble fra enheter kortvarig.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
+          "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",
+          "allow_wifi_automations": "Tillat Wi-Fi-skanning og optimalisering via automasjoner"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Advarsel: Optimalisering kan endre kanaler og koble fra enheter kortvarig uten bekreftelse."
+        }
+      },
+      "logs": {
+        "title": "Logger",
+        "description": "Syslog krever en mottaker. Det trengs ikke for å laste ned én logg.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Syslog-mottaker",
+        "description": "Bruk mottakerens adresse, port og protokoll.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Bruk Home Assistant-tid for syslog-oppføringer eldre enn 24 timer"
+        }
+      },
+      "review": {
+        "title": "Se over endringene",
+        "description": "Ingenting er lagret ennå.",
+        "menu_options": {
+          "save_settings": "Lagre",
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (kryptert)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord",
+          "tls_mode": "Sertifikatkontroll"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (eldre metode)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS uten sertifikatkontroll",
+        "description": "Tilkoblingen er kryptert, men Home Assistant kan ikke bekrefte at den kommuniserer med din Deco. Fortsett bare på et lokalt nettverk du stoler på. Et lagret fingeravtrykk fjernes først når du lagrer.",
+        "data": {
+          "confirm_unverified_https": "Jeg aksepterer risikoen ved HTTPS uten sertifikatkontroll"
+        }
+      },
+      "connection_manual": {
+        "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Fjerne lagret HTTPS-fingeravtrykk?",
+        "description": "Fingeravtrykket fjernes først når du bekrefter og lagrer.",
+        "data": {
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
+      },
+      "review_connection": {
+        "title": "Se over endringene",
+        "description": "Lagret: {old_method}\n\nEtter lagring: {new_method}\n\n{pin_change}\n\nIngenting er lagret ennå.",
+        "menu_options": {
+          "save_settings": "Lagre",
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Ingen endringer",
+        "description": "{old_method} beholdes. {pin_change} Ingenting må lagres.",
+        "menu_options": {
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Vanlig sertifikatkontroll",
+        "retrieve": "Hent HTTPS-fingeravtrykk",
+        "manual": "Skriv inn HTTPS-fingeravtrykk",
+        "unverified": "Ingen sertifikatkontroll (mindre sikkert)",
+        "keep": "Behold lagret HTTPS-fingeravtrykk"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (eldre metode)",
+        "https_pinned": "HTTPS med fingeravtrykk",
+        "https_standard": "HTTPS med vanlig sertifikatkontroll",
+        "https_unverified": "HTTPS uten sertifikatkontroll",
+        "pin_kept": "Fingeravtrykket forblir det samme.",
+        "pin_added": "Et nytt fingeravtrykk lagres.",
+        "pin_replaced": "Fingeravtrykket erstattes.",
+        "pin_removed": "Fingeravtrykket fjernes.",
+        "no_pin": "Ingen fingeravtrykk lagres.",
+        "edit_https": "Rediger HTTPS (gjeldende)",
+        "edit_http": "Rediger HTTP (gjeldende)",
+        "switch_https": "Bytt til HTTPS",
+        "switch_http": "Bytt til HTTP"
       }
     }
   }

@@ -1,7 +1,9 @@
-# Fork safeguards — à préserver à chaque sync upstream
+# Fork safeguards — historique du fork abandonné
 
-Ce fork (`rjullien/ha-tplink-deco`) suit maintenant [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco),
-qui a hérité de l'historique git de l'ancien amosyuen/ha-tplink-deco. Il sert à la **détection de présence** d'une maison réelle
+`rjullien/ha-tplink-deco` n'est plus maintenu. Ne plus synchroniser ce dépôt.
+Seul [rjullien/ha-deco](https://github.com/rjullien/ha-deco) suit désormais [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco).
+
+L'intégration sert à la **détection de présence** d'une maison réelle
 (4 Deco : master XE75Pro + 3× X50). Chaque point ci-dessous corrige un incident ou un risque
 réel. Un merge upstream qui en supprime un est une **régression**, même si la CI est verte.
 
@@ -33,6 +35,7 @@ Le firmware Deco a peu de sessions admin. Chaque re-login en crée une ; trop de
 | B2  | Backoff de 2 s (`TRANSIENT_RETRY_DELAY_SECONDS`) avant le retry d'une connexion coupée, pris **sous le verrou**                                                                                                                                         | `api.py` `_async_call_with_retry_inner`           | `test_transient_connection_error_is_retried`, `test_transient_connection_error_exhausts_retries`                                                                                                                                                     |
 | B3  | `client_list` par nœud avec `timeout_error_retries=0` (pas de retry timeout × 4 nœuds) ; repli global si tous les nœuds échouent, re-sonde du mode par nœud toutes les 300 s ; HTTP 500 client polling utilise un backoff non bloquant borné à 30–300 s | `coordinator.py` client coordinator               | `test_client_coordinator_5xx_all_nodes_fallback`, `test_client_coordinator_recovers_from_global_fallback`, `test_client_500_triggers_backoff_and_preserves_client_state`, `test_repeated_500_doubles_backoff_capped`, `test_recovery_resets_backoff` |
 | B4  | Intervalles de polling étendus 180/240/300 s (prod tourne à 300 s)                                                                                                                                                                                      | `config_flow.py`, `select.py`                     | `test_get_scan_interval_extended_fork_option`, `test_get_scan_interval_accepts_fork_extended_option`                                                                                                                                                 |
+| B5  | Les lectures du mode et opérations DHCP prennent `_operation_lock` puis `_request_lock` sur toute la séquence ; les écritures restent sans retry                                                                                                        | `api.py`                                          | `test_explicit_api_operations_hold_request_lock`, `test_operating_mode_waits_for_request_lock`                                                                                                                                                       |
 
 ## C. Présence fiable (pas de faux « absent »)
 
@@ -82,10 +85,10 @@ comme un Deco.
 
 ## Checklist d'un sync upstream
 
-1. Ajouter le remote `ha-deco` (`https://github.com/dkwolf1/ha-deco.git`) s'il manque, puis ne récupérer que le tag ciblé : `git fetch ha-deco refs/tags/vX.Y.Z:refs/tags/vX.Y.Z`. Ne pas récupérer tous les tags : des noms peuvent entrer en collision avec les tags historiques d'amosyuen. Merger ce tag sur une branche `devin/<ts>-sync-ha-deco-vX.Y.Z`. Si le contenu est porté à la main / par cherry-pick : terminer par `git merge -s ours vX.Y.Z` pour enregistrer l'ascendance.
+1. Lire cette checklist avant tout sync. Ne jamais synchroniser depuis amosyuen ni enregistrer son ascendance, et ne pas utiliser le remote historique `upstream` ; utiliser le remote `ha-deco` (`https://github.com/dkwolf1/ha-deco.git`). Ne récupérer que le tag ciblé : `git fetch ha-deco refs/tags/vX.Y.Z:refs/tags/vX.Y.Z`. Ne pas récupérer tous les tags : des noms peuvent entrer en collision avec les tags historiques d'amosyuen. Sur une branche `devin/<ts>-sync-ha-deco-vX.Y.Z`, merger réellement ce tag avec un merge commit, par exemple `git merge --no-ff vX.Y.Z`.
 2. Résoudre chaque conflit en relisant les tableaux A–D ; relire aussi le diff des fichiers auto-mergés.
 3. `grep -n "clear_auth()" custom_components/tplink_deco/api.py` : chaque appel doit correspondre à A3/A4/A5/A6/A7 (401/403/5xx hors `client_list`, logout, session expirée, outer invalide). Tout autre appel = régression A. Un `clear_auth()` sur un 5xx de `client_list` = régression A4.
 4. Tous les tests listés ci-dessus doivent exister et passer (`pytest -q`, couverture ≥ 75 %) ; `pre-commit run --all-files`.
 5. Version `X.Y.Z.0`, changelog README (section « Merge notes » : ce qui a été adapté pour garder les garde-fous), bloc fork status, `validate-release.sh`.
-6. Merger la PR en **merge commit** (`gh pr merge --merge`), **jamais squash/rebase** (sinon le tag `ha-deco` n'est plus ancêtre de `main` et le CRM alerte « behind »). Vérifier : `git rev-list --left-right --count vX.Y.Z...origin/main` → `0 <ahead>`.
+6. Merger la PR en **merge commit** (`gh pr merge --merge`), **jamais squash/rebase**, afin de conserver l'historique du vrai merge upstream. Pour ce fork, le `ForkUpstreamMonitor` utilise le mode version : il compare la version du tag/manifest upstream aux trois premières parties de la version du manifest fork (`X.Y.Z.N`), pas l'ascendance Git. Vérifier que ces trois parties correspondent à la version du tag synchronisé.
 7. Un nouveau garde-fou fork ? L'ajouter ici **dans la même PR**, avec son test.

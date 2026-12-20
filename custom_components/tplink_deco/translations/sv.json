@@ -1,53 +1,274 @@
 {
   "entity": {
+    "switch": {
+      "wifi_guest_switch": {
+        "name": "Gäst-Wi-Fi"
+      },
+      "wifi_iot_switch": {
+        "name": "IoT-Wi-Fi 2,4 GHz"
+      }
+    },
+    "sensor": {
+      "operating_mode": {
+        "name": "Driftläge",
+        "state": {
+          "router": "Router",
+          "access_point": "Åtkomstpunkt",
+          "unknown": "Okänt"
+        }
+      },
+      "address_reservations": {
+        "name": "DHCP-adressreservationer"
+      },
+      "mesh_health_last_check": {
+        "name": "Senaste mesh-kontroll"
+      },
+      "satellite_cpu_usage": {
+        "name": "CPU-användning (satellit)"
+      },
+      "satellite_mem_usage": {
+        "name": "Minnesanvändning (satellit)"
+      },
+      "wifi_channel": {
+        "name": "Wi-Fi-kanal {band}"
+      },
+      "wifi_channel_width": {
+        "name": "Wi-Fi-kanalbredd {band}"
+      }
+    },
     "select": {
       "client_access": {
         "name": "Klientåtkomst: 1. Välj klient",
-        "state": { "select_client": "Välj en klient" }
+        "state": {
+          "select_client": "Välj en klient"
+        }
       },
       "client_to_rename": {
         "name": "Klientnamn: 1. Välj klient",
-        "state": { "select_client": "Välj en klient" }
+        "state": {
+          "select_client": "Välj en klient"
+        }
       }
     },
     "text": {
-      "new_client_name": { "name": "Klientnamn: 2. Nytt namn" }
+      "new_client_name": {
+        "name": "Klientnamn: 2. Nytt namn"
+      }
     },
     "button": {
-      "block_client": { "name": "Klientåtkomst: 2. Blockera" },
-      "unblock_client": { "name": "Klientåtkomst: 3. Avblockera" },
+      "mesh_health_check": {
+        "name": "Kontrollera mesh-nätverket"
+      },
+      "reboot_deco": {
+        "name": "Starta om Deco"
+      },
+      "reboot_mesh": {
+        "name": "Starta om Deco-nätverket"
+      },
+      "wifi_scan": {
+        "name": "Skanna Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimera Wi-Fi"
+      },
+      "block_client": {
+        "name": "Klientåtkomst: 2. Blockera"
+      },
+      "unblock_client": {
+        "name": "Klientåtkomst: 3. Avblockera"
+      },
       "refresh_client_block_list": {
         "name": "Klientåtkomst: 4. Uppdatera listan"
       },
-      "rename_client": { "name": "Klientnamn: 3. Verkställ" }
+      "rename_client": {
+        "name": "Klientnamn: 3. Verkställ"
+      }
+    }
+  },
+  "services": {
+    "remove_dhcp_reservation": {
+      "name": "Ta bort DHCP-reservation (experimentellt)",
+      "description": "Kräver en Deco i routerläge som tillhandahåller DHCP. Borttagning kan tillfälligt avbryta Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientspårare",
+          "description": "Välj klienten vars reservation du vill ta bort."
+        },
+        "confirm": {
+          "name": "Bekräfta borttagning",
+          "description": "Jag vill ta bort den här reservationen."
+        }
+      }
+    },
+    "reserve_current_ip": {
+      "name": "Reservera klientens nuvarande IP-adress (experimentellt)",
+      "description": "Kräver en Deco i routerläge som tillhandahåller DHCP. Befintliga reservationer ersätts inte. En ny DHCP-reservation kan tillfälligt avbryta Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientspårare",
+          "description": "Välj en ansluten klient, inte en Deco-nod."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "reservation_client_required": {
+      "message": "Välj en TP-Link Deco-klientspårare, inte en Deco-nod."
+    },
+    "reservation_client_offline": {
+      "message": "Välj en klient som Deco rapporterar som online."
+    },
+    "reservation_ipv4_required": {
+      "message": "Klienten har ingen användbar IPv4-adress."
+    },
+    "reservation_existing_client": {
+      "message": "Klienten har redan en annan reservation. Den ändrades inte."
+    },
+    "reservation_address_taken": {
+      "message": "Den här IPv4-adressen är redan reserverad för en annan klient."
+    },
+    "reservation_table_full": {
+      "message": "Decos reservationstabell är full."
+    },
+    "reservation_mode_unknown": {
+      "message": "Det gick inte att verifiera routerläget. Ingen ändring skickades."
+    },
+    "reservation_unsupported": {
+      "message": "Den här Deco-firmwareversionen stöder inte ändringar av DHCP-reservationer."
+    },
+    "reservation_not_verified": {
+      "message": "Deco bekräftade inte ändringen. Kontrollera Deco-appen innan du försöker igen."
+    },
+    "reservation_writes_disabled": {
+      "message": "Aktivera först experimentella ändringar av DHCP-reservationer i Deco-inställningarna."
+    },
+    "reservation_access_point": {
+      "message": "Deco är i accesspunktläge. Hantera DHCP-reservationer i huvudroutern."
+    },
+    "reboot_press_again": {
+      "message": "Ingen omstart har skickats. Tryck på samma knapp igen inom {seconds} sekunder för att starta om {count} anslutna Deco-noder. Nätverket kan kopplas från kortvarigt."
+    },
+    "reboot_unavailable": {
+      "message": "Omstart är inte tillgänglig. Kontrollera att uppdatering är aktiverad och att Deco-noderna är anslutna."
+    },
+    "reboot_not_verified": {
+      "message": "Begäran bekräftades inte. Deco kanske redan startar om. Vänta tills den återansluter innan du försöker igen."
+    },
+    "iot_wifi_band_unsupported": {
+      "message": "Reglaget stöder bara IoT-Wi-Fi på 2,4 GHz. Använd Deco-appen för andra band."
+    },
+    "optional_wifi_unverified": {
+      "message": "Ändringen kunde inte bekräftas. Kontrollera statusen i Deco-appen innan du försöker igen."
+    },
+    "optional_wifi_unavailable": {
+      "message": "Wi-Fi-reglaget är inte tillgängligt. Kontrollera huvud-Deco och att avläsningen är aktiverad."
     }
   },
   "config": {
     "step": {
-      "user": {
-        "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Lita på Decos HTTPS-certifikat",
+        "description": "Home Assistant hämtade certifikatet från {host} utan att logga in. SHA-256: {fingerprint}. Den första hämtningen bevisar inte enhetens identitet. Jämför med ett oberoende verifierat fingeravtryck innan du bekräftar. Fingeravtryckskontrollen ersätter vanlig certifikatverifiering.",
         "data": {
-          "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",
-          "experimental_client_rename_controls": "Visa experimentella reglage för att byta klientnamn",
-          "host": "Värd",
-          "username": "Användarnamn",
-          "password": "Lösenord",
-          "interval_seconds": "Sekunder mellan uppdateringar",
-          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
-          "timeout_seconds": "Timeout sekunder",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verifiera att SSL certifikatet är giltigt",
-          "client_prefix": "Klientnamn prefix",
-          "client_postfix": "Klientnamn suffix",
-          "deco_prefix": "Deconamn prefix",
-          "deco_postfix": "Deconamn suffix"
+          "trust_tls_fingerprint": "Lita på det här HTTPS-fingeravtrycket"
+        }
+      },
+      "user": {
+        "title": "Steg 1 av 3: Anslutning",
+        "description": "Välj hur Home Assistant ansluter till Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (krypterat)",
+          "connection_http": "HTTP (äldre metod)"
         }
       },
       "reauth_confirm": {
-        "description": "Problem med användaruppgifterna. En möjlig orsak är inloggning på en separat enhet. Läs https://github.com/dkwolf1/ha-deco#login-credentials",
+        "description": "Problem med användaruppgifterna. En möjlig orsak är inloggning på en separat enhet. Läs [inloggningsguiden]({wiki_url}).",
         "data": {
           "username": "Användarnamn",
           "password": "Lösenord"
+        }
+      },
+      "setup_polling": {
+        "title": "Steg 2 av 3: Klienter och uppdatering",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Visa avancerade uppdateringsinställningar"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Avancerad uppdatering",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout sekunder"
+        }
+      },
+      "setup_topology": {
+        "title": "Mesh-topologi",
+        "menu_options": {
+          "setup_finish": "Slutför installationen",
+          "topology": "Ange Ethernet-anslutning"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Välj en kabelansluten satellit utan rapporterad anslutning eller ändra ett sparat val.",
+        "data": {
+          "uplink_satellite": "Kabelansluten satellit"
+        }
+      },
+      "topology_parent": {
+        "title": "Ange Ethernet-anslutning",
+        "description": "Ethernet-anslutning för {satellite}\n\nVälj den överordnade Deco-enheten bara om du vet vilken det är. En rapporterad anslutning har företräde. Lämna tomt för enbart automatisk identifiering.",
+        "data": {
+          "uplink_parent": "Överordnad Deco",
+          "forget_uplink": "Ta bort sparad anslutning"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-anslutning att konfigurera",
+        "description": "Ingen kabelansluten satellit behöver ett manuellt val enligt aktuella data."
+      },
+      "setup_finish": {
+        "title": "Steg 3 av 3: Slutför",
+        "description": "Deco svarade. Valfria funktioner kan ställas in senare."
+      },
+      "connection_https": {
+        "title": "HTTPS (krypterat)",
+        "description": "Använd den direkta HTTPS-adressen och välj verifiering.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "tls_mode": "Certifikatverifiering"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (äldre metod)",
+        "description": "En anslutning som förblir på HTTP är inte krypterad.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS utan certifikatverifiering",
+        "description": "Anslutningen är krypterad, men Home Assistant kan inte verifiera att den kommunicerar med din Deco. Fortsätt bara på ett betrott lokalt nätverk. Ett sparat fingeravtryck tas bort först när du sparar.",
+        "data": {
+          "confirm_unverified_https": "Jag accepterar risken med HTTPS utan certifikatverifiering"
+        }
+      },
+      "connection_manual": {
+        "title": "Ange ett verifierat HTTPS-fingeravtryck",
+        "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtryck för HTTPS-certifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
         }
       }
     },
@@ -55,39 +276,300 @@
       "reauth_successful": "återautentisering lyckades"
     },
     "error": {
+      "invalid_topology_uplink": "Välj en giltig anslutning i detta mesh-nät som inte skapar en slinga.",
+      "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
+      "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "unverified_https_not_confirmed": "Bekräfta att du accepterar risken innan du fortsätter.",
+      "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
+      "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
+      "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
+      "tls_pin_redirect": "Servern omdirigerade begäran. Använd den slutliga HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-förhandlingen misslyckades. Kontrollera HTTPS-adressen och porten.",
       "invalid_auth": "Ogiltig autentisering",
       "invalid_host": "Kunde inte ansluta till värd.",
       "timeout_connect": "Det tog för lång tid att etablera anslutning",
-      "unknown": "Oväntat fel"
+      "unknown": "Oväntat fel",
+      "connection_requires_http": "Ange en http://-adress.",
+      "connection_requires_https": "Ange en https://-adress."
     }
   },
   "options": {
     "step": {
-      "init": {
-        "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "satellite_performance": {
+        "title": "Satellitprestanda (experimentellt)",
+        "menu_options": {
+          "satellite_performance_fetch": "Hämta HTTPS-fingeravtryck",
+          "satellite_performance_manual": "Ange manuellt eller inaktivera",
+          "back_to_settings": "Tillbaka till inställningar"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Hämta satelliternas certifikat",
+        "description": "Välj upp till åtta satelliter. Home Assistant hämtar certifikaten utan att logga in.",
         "data": {
+          "performance_satellites": "Satelliter"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verifiera satelliternas certifikat",
+        "description": "Jämför varje SHA-256-fingeravtryck med ett oberoende verifierat värde. Hämtningen bekräftar inte identiteten. Om två visas står det sparade först.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Lita på alla visade HTTPS-fingeravtryck"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Välj en satellit",
+        "description": "Välj en satellit för att aktivera eller inaktivera dess sensorer.",
+        "data": {
+          "performance_satellite": "Satellit"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS-certifikat för {satellite} ({host})",
+        "description": "Ange satellitens verifierade SHA-256-fingeravtryck för HTTPS, inte huvudenhetens fingeravtryck eller SSH-fingeravtrycket.",
+        "data": {
+          "satellite_tls_fingerprint": "Verifierat HTTPS-fingeravtryck",
+          "remove_satellite_performance": "Inaktivera och ta bort sparat fingeravtryck"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Ingen satellit att konfigurera",
+        "description": "Vänta tills en satellit med egen LAN-adress visas."
+      },
+      "wifi_fingerprint": {
+        "title": "Lita på din huvud-Deco",
+        "description": "Home Assistant hämtade den offentliga SSH-nyckeln för `{host}` utan att logga in. SHA-256: `{fingerprint}`. Bekräfta bara på ett betrott nätverk och jämför med ett verifierat fingeravtryck om du har ett.",
+        "data": {
+          "trust_fingerprint": "Lita på detta SSH-fingeravtryck"
+        }
+      },
+      "tls_fingerprint": {
+        "title": "Lita på Decos HTTPS-certifikat",
+        "description": "Home Assistant hämtade certifikatet från {host} utan att logga in. SHA-256: {fingerprint}. Den första hämtningen bevisar inte enhetens identitet. Jämför med ett oberoende verifierat fingeravtryck innan du bekräftar. Fingeravtryckskontrollen ersätter vanlig certifikatverifiering.",
+        "data": {
+          "trust_tls_fingerprint": "Lita på det här HTTPS-fingeravtrycket"
+        }
+      },
+      "init": {
+        "title": "Deco-inställningar",
+        "menu_options": {
+          "connection": "Anslutning och säkerhet",
+          "polling": "Uppdatering och närvaro",
+          "clients": "Klienter och namn",
+          "wifi": "Wi-Fi",
+          "topology": "Mesh-topologi",
+          "satellite_performance": "Satellitprestanda (experimentellt)",
+          "logs": "Loggar"
+        }
+      },
+      "connection": {
+        "title": "Anslutning och säkerhet",
+        "description": "Sparat: {current_method}. Att öppna ett annat val ändrar inte anslutningen.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Välj en kabelansluten satellit utan rapporterad anslutning eller ändra ett sparat val.",
+        "data": {
+          "uplink_satellite": "Kabelansluten satellit"
+        }
+      },
+      "topology_parent": {
+        "title": "Ange Ethernet-anslutning",
+        "description": "Ethernet-anslutning för {satellite}\n\nVälj den överordnade Deco-enheten bara om du vet vilken det är. En rapporterad anslutning har företräde. Lämna tomt för enbart automatisk identifiering.",
+        "data": {
+          "uplink_parent": "Överordnad Deco",
+          "forget_uplink": "Ta bort sparad anslutning"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-anslutning att konfigurera",
+        "description": "Ingen kabelansluten satellit behöver ett manuellt val enligt aktuella data."
+      },
+      "polling": {
+        "title": "Uppdatering och närvaro",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout sekunder"
+        }
+      },
+      "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Att lägga till eller ta bort en reservation kan tillfälligt avbryta Wi-Fi."
+        },
+        "title": "Klienter och namn",
+        "description": "Det här gäller bara nya klientspårare.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "experimental_dhcp_reservations": "Tillåt ändringar i DHCP-reservationer (experimentellt)",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",
           "experimental_client_rename_controls": "Visa experimentella reglage för att byta klientnamn",
-          "host": "Värd",
-          "username": "Användarnamn",
-          "password": "Lösenord",
-          "interval_seconds": "Sekunder mellan uppdateringar",
-          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
-          "timeout_seconds": "Timeout sekunder",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verifiera att SSL certifikatet är giltigt",
           "client_prefix": "Klientnamn prefix",
           "client_postfix": "Klientnamn suffix",
           "deco_prefix": "Deconamn prefix",
           "deco_postfix": "Deconamn suffix"
         }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Wi-Fi-namn är skrivskyddade. Experimentella funktioner använder ett separat SSH-fingeravtryck.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Aktivera experimentell Wi-Fi-optimering"
+        }
+      },
+      "wifi_details": {
+        "title": "Wi-Fi-optimering",
+        "description": "Optimering kan byta kanaler och koppla från enheter tillfälligt.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "E-postadress för TP-Link-ägarkontot",
+          "renew_wifi_fingerprint": "Hämta och bekräfta SSH-fingeravtrycket igen",
+          "allow_wifi_automations": "Tillåt Wi-Fi-skanning och optimering via automationer"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Varning: Optimering kan byta kanaler och koppla från enheter tillfälligt utan bekräftelse."
+        }
+      },
+      "logs": {
+        "title": "Loggar",
+        "description": "Syslog kräver en mottagare. Det behövs inte för att ladda ned en enstaka logg.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Syslogmottagare",
+        "description": "Använd mottagarens adress, port och protokoll.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Använd Home Assistants tid för syslogposter äldre än 24 timmar"
+        }
+      },
+      "review": {
+        "title": "Granska ändringar",
+        "description": "Inget har sparats ännu.",
+        "menu_options": {
+          "save_settings": "Spara",
+          "back_to_settings": "Tillbaka utan att spara"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (krypterat)",
+        "description": "Använd den direkta HTTPS-adressen och välj verifiering.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "tls_mode": "Certifikatverifiering"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (äldre metod)",
+        "description": "En anslutning som förblir på HTTP är inte krypterad.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS utan certifikatverifiering",
+        "description": "Anslutningen är krypterad, men Home Assistant kan inte verifiera att den kommunicerar med din Deco. Fortsätt bara på ett betrott lokalt nätverk. Ett sparat fingeravtryck tas bort först när du sparar.",
+        "data": {
+          "confirm_unverified_https": "Jag accepterar risken med HTTPS utan certifikatverifiering"
+        }
+      },
+      "connection_manual": {
+        "title": "Ange ett verifierat HTTPS-fingeravtryck",
+        "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtryck för HTTPS-certifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Ta bort sparat HTTPS-fingeravtryck?",
+        "description": "Fingeravtrycket tas bort först när du bekräftar och sparar.",
+        "data": {
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
+        }
+      },
+      "review_connection": {
+        "title": "Granska ändringar",
+        "description": "Sparat: {old_method}\n\nEfter sparande: {new_method}\n\n{pin_change}\n\nInget har sparats ännu.",
+        "menu_options": {
+          "save_settings": "Spara",
+          "back_to_settings": "Tillbaka utan att spara"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Inga ändringar",
+        "description": "{old_method} behålls. {pin_change} Inget behöver sparas.",
+        "menu_options": {
+          "back_to_settings": "Tillbaka utan att spara"
+        }
       }
     },
     "error": {
+      "invalid_topology_uplink": "Välj en giltig anslutning i detta mesh-nät som inte skapar en slinga.",
+      "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
+      "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "unverified_https_not_confirmed": "Bekräfta att du accepterar risken innan du fortsätter.",
+      "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
+      "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
+      "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
+      "tls_pin_redirect": "Servern omdirigerade begäran. Använd den slutliga HTTPS-adressen.",
+      "satellite_performance_selection": "Välj mellan en och åtta satelliter.",
+      "tls_pin_handshake": "TLS-förhandlingen misslyckades. Kontrollera HTTPS-adressen och porten.",
       "invalid_auth": "Ogiltig autentisering",
       "invalid_host": "Kunde inte ansluta till värd.",
       "timeout_connect": "Det tog för lång tid att etablera anslutning",
-      "unknown": "Oväntat fel"
+      "unknown": "Oväntat fel",
+      "disable_wifi_before_host_change": "Stäng av experimentell Wi-Fi-optimering innan du ändrar Deco-adressen.",
+      "connection_requires_http": "Ange en http://-adress.",
+      "connection_requires_https": "Ange en https://-adress."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Standardverifiering",
+        "retrieve": "Hämta HTTPS-fingeravtryck",
+        "manual": "Ange HTTPS-fingeravtryck",
+        "unverified": "Ingen certifikatverifiering (mindre säkert)",
+        "keep": "Behåll sparat HTTPS-fingeravtryck"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (äldre metod)",
+        "https_pinned": "HTTPS med fingeravtryck",
+        "https_standard": "HTTPS med standardverifiering",
+        "https_unverified": "HTTPS utan verifiering",
+        "pin_kept": "Fingeravtrycket förblir detsamma.",
+        "pin_added": "Ett nytt fingeravtryck sparas.",
+        "pin_replaced": "Fingeravtrycket ersätts.",
+        "pin_removed": "Fingeravtrycket tas bort.",
+        "no_pin": "Inget fingeravtryck sparas.",
+        "edit_https": "Redigera HTTPS (nuvarande)",
+        "edit_http": "Redigera HTTP (nuvarande)",
+        "switch_https": "Byt till HTTPS",
+        "switch_http": "Byt till HTTP"
+      }
     }
   }
 }

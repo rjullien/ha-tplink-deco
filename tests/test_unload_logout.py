@@ -12,6 +12,7 @@ from custom_components.tplink_deco.api import TplinkDecoApi
 from custom_components.tplink_deco.const import COORDINATOR_CLIENTS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_DECOS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_MOBILE_KEY
+from custom_components.tplink_deco.const import COORDINATOR_RESERVATIONS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_WIRELESS_KEY
 from custom_components.tplink_deco.const import DOMAIN
 from custom_components.tplink_deco.const import PLATFORMS
@@ -96,11 +97,14 @@ async def test_unload_cleans_up_after_platforms_unload():
     deco = _coordinator("deco", events, close=True)
     clients = _coordinator("clients", events, close=True)
     mobile = _coordinator("mobile", events)
+    reservations = _coordinator("reservations", events)
     wireless = _coordinator("wireless", events)
     deco.api.async_logout = AsyncMock(side_effect=lambda: events.append("logout"))
 
-    async def unload_platform(_entry, _platform):
-        events.append("platform_unload")
+    async def unload_platforms(target, platforms):
+        assert target is entry
+        assert platforms == PLATFORMS
+        events.append("platforms_unload")
         return True
 
     hass = MagicMock()
@@ -110,20 +114,20 @@ async def test_unload_cleans_up_after_platforms_unload():
                 COORDINATOR_DECOS_KEY: deco,
                 COORDINATOR_CLIENTS_KEY: clients,
                 COORDINATOR_MOBILE_KEY: mobile,
+                COORDINATOR_RESERVATIONS_KEY: reservations,
                 COORDINATOR_WIRELESS_KEY: wireless,
             }
         }
     }
-    hass.config_entries.async_forward_entry_unload = AsyncMock(
-        side_effect=unload_platform
-    )
+    hass.config_entries.async_unload_platforms = AsyncMock(side_effect=unload_platforms)
 
     assert await async_unload_entry(hass, entry) is True
     assert events == [
-        *(["platform_unload"] * len(PLATFORMS)),
+        "platforms_unload",
         "deco_shutdown",
         "clients_shutdown",
         "mobile_shutdown",
+        "reservations_shutdown",
         "wireless_shutdown",
         "deco_close",
         "clients_close",
@@ -136,9 +140,10 @@ async def test_unload_cleans_up_after_platforms_unload():
 async def test_failed_platform_unload_keeps_runtime_and_session():
     entry = SimpleNamespace(entry_id="entry")
     coordinators = [
-        _coordinator(name, []) for name in ("deco", "clients", "mobile", "wireless")
+        _coordinator(name, [])
+        for name in ("deco", "clients", "mobile", "reservations", "wireless")
     ]
-    deco, clients, mobile, wireless = coordinators
+    deco, clients, mobile, reservations, wireless = coordinators
     deco.async_close = AsyncMock()
     clients.async_close = AsyncMock()
     deco.api.async_logout = AsyncMock()
@@ -147,11 +152,12 @@ async def test_failed_platform_unload_keeps_runtime_and_session():
         COORDINATOR_DECOS_KEY: deco,
         COORDINATOR_CLIENTS_KEY: clients,
         COORDINATOR_MOBILE_KEY: mobile,
+        COORDINATOR_RESERVATIONS_KEY: reservations,
         COORDINATOR_WIRELESS_KEY: wireless,
     }
     hass = MagicMock()
     hass.data = {DOMAIN: {entry.entry_id: entry_data}}
-    hass.config_entries.async_forward_entry_unload = AsyncMock(return_value=False)
+    hass.config_entries.async_unload_platforms = AsyncMock(return_value=False)
 
     assert await async_unload_entry(hass, entry) is False
     assert hass.data[DOMAIN][entry.entry_id] is entry_data

@@ -18,6 +18,8 @@ from custom_components.tplink_deco.const import CONF_EXPERIMENTAL_CLIENT_RENAME_
 from custom_components.tplink_deco.const import COORDINATOR_CLIENTS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_DECOS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_MOBILE_KEY
+from custom_components.tplink_deco.const import COORDINATOR_MODE_KEY
+from custom_components.tplink_deco.const import COORDINATOR_RESERVATIONS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_WIRELESS_KEY
 from custom_components.tplink_deco.const import DOMAIN
 from custom_components.tplink_deco.const import SERVICE_SET_CLIENT_BLOCKED
@@ -68,9 +70,16 @@ async def test_setup_entry_with_client_controls_disabled_sends_no_control_reques
     )
     api._async_post = AsyncMock()
     data = {
-        COORDINATOR_DECOS_KEY: SimpleNamespace(api=api, async_refresh=refresh),
+        COORDINATOR_DECOS_KEY: SimpleNamespace(
+            api=api,
+            async_refresh=refresh,
+            config_entry=SimpleNamespace(entry_id="entry"),
+            data=SimpleNamespace(decos={}),
+        ),
         COORDINATOR_CLIENTS_KEY: SimpleNamespace(async_refresh=refresh),
         COORDINATOR_MOBILE_KEY: SimpleNamespace(async_refresh=refresh),
+        COORDINATOR_MODE_KEY: SimpleNamespace(async_refresh=refresh),
+        COORDINATOR_RESERVATIONS_KEY: SimpleNamespace(async_refresh=refresh),
         COORDINATOR_WIRELESS_KEY: SimpleNamespace(async_refresh=refresh),
     }
     monkeypatch.setattr(
@@ -79,7 +88,6 @@ async def test_setup_entry_with_client_controls_disabled_sends_no_control_reques
     monkeypatch.setattr(
         integration, "async_setup_syslog_forwarder", AsyncMock(return_value=None)
     )
-    monkeypatch.setattr(integration, "_async_register_services", MagicMock())
     hass = SimpleNamespace(
         data={},
         config_entries=SimpleNamespace(async_forward_entry_setups=AsyncMock()),

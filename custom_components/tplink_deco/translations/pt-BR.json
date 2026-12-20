@@ -1,40 +1,184 @@
 {
   "entity": {
+    "switch": {
+      "wifi_guest_switch": {
+        "name": "Wi-Fi de convidados"
+      },
+      "wifi_iot_switch": {
+        "name": "Wi-Fi IoT de 2,4 GHz"
+      }
+    },
+    "sensor": {
+      "operating_mode": {
+        "name": "Modo de operação",
+        "state": {
+          "router": "Roteador",
+          "access_point": "Ponto de acesso",
+          "unknown": "Desconhecido"
+        }
+      },
+      "address_reservations": {
+        "name": "Reservas de endereços DHCP"
+      },
+      "mesh_health_last_check": {
+        "name": "Última verificação da rede mesh"
+      },
+      "satellite_cpu_usage": {
+        "name": "Uso da CPU (satélite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Uso da memória (satélite)"
+      },
+      "wifi_channel": {
+        "name": "Canal Wi-Fi {band}"
+      },
+      "wifi_channel_width": {
+        "name": "Largura do canal Wi-Fi {band}"
+      }
+    },
     "select": {
       "client_access": {
         "name": "Acesso de clientes: 1. Escolher cliente",
-        "state": { "select_client": "Escolher um cliente" }
+        "state": {
+          "select_client": "Escolher um cliente"
+        }
       },
       "client_to_rename": {
         "name": "Nome do cliente: 1. Escolher cliente",
-        "state": { "select_client": "Escolher um cliente" }
+        "state": {
+          "select_client": "Escolher um cliente"
+        }
       }
     },
     "text": {
-      "new_client_name": { "name": "Nome do cliente: 2. Novo nome" }
+      "new_client_name": {
+        "name": "Nome do cliente: 2. Novo nome"
+      }
     },
     "button": {
-      "block_client": { "name": "Acesso de clientes: 2. Bloquear" },
-      "unblock_client": { "name": "Acesso de clientes: 3. Desbloquear" },
+      "mesh_health_check": {
+        "name": "Verificar rede mesh"
+      },
+      "reboot_deco": {
+        "name": "Reiniciar Deco"
+      },
+      "reboot_mesh": {
+        "name": "Reiniciar rede mesh"
+      },
+      "wifi_scan": {
+        "name": "Verificar Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Otimizar Wi-Fi"
+      },
+      "block_client": {
+        "name": "Acesso de clientes: 2. Bloquear"
+      },
+      "unblock_client": {
+        "name": "Acesso de clientes: 3. Desbloquear"
+      },
       "refresh_client_block_list": {
         "name": "Acesso de clientes: 4. Atualizar lista"
       },
-      "rename_client": { "name": "Nome do cliente: 3. Aplicar" }
+      "rename_client": {
+        "name": "Nome do cliente: 3. Aplicar"
+      }
+    }
+  },
+  "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remover reserva DHCP (experimental)",
+      "description": "Requer um Deco no modo roteador que forneça DHCP. A remoção pode interromper brevemente o Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Rastreador do cliente",
+          "description": "Selecione o cliente cuja reserva deseja remover."
+        },
+        "confirm": {
+          "name": "Confirmar remoção",
+          "description": "Quero remover esta reserva."
+        }
+      }
+    },
+    "reserve_current_ip": {
+      "name": "Reservar o IP atual do cliente (experimental)",
+      "description": "Requer um Deco em modo roteador que forneça DHCP. As reservas existentes não são substituídas. Adicionar uma reserva DHCP pode interromper brevemente o Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Rastreador do cliente",
+          "description": "Selecione um cliente conectado, não um nó Deco."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "reservation_client_required": {
+      "message": "Selecione um rastreador de cliente TP-Link Deco, não um nó Deco."
+    },
+    "reservation_client_offline": {
+      "message": "Selecione um cliente que o Deco informe estar online."
+    },
+    "reservation_ipv4_required": {
+      "message": "O cliente não tem um endereço IPv4 utilizável."
+    },
+    "reservation_existing_client": {
+      "message": "Este cliente já tem outra reserva. Ela não foi alterada."
+    },
+    "reservation_address_taken": {
+      "message": "Este endereço IPv4 já está reservado para outro cliente."
+    },
+    "reservation_table_full": {
+      "message": "A tabela de reservas do Deco está cheia."
+    },
+    "reservation_mode_unknown": {
+      "message": "Não foi possível verificar o modo roteador. Nenhuma alteração foi enviada."
+    },
+    "reservation_unsupported": {
+      "message": "Este firmware Deco não oferece suporte a alterações nas reservas DHCP."
+    },
+    "reservation_not_verified": {
+      "message": "O Deco não confirmou a alteração. Verifique o aplicativo Deco antes de tentar novamente."
+    },
+    "reservation_writes_disabled": {
+      "message": "Ative primeiro as alterações experimentais nas reservas DHCP nas opções do Deco."
+    },
+    "reservation_access_point": {
+      "message": "O Deco está em modo ponto de acesso. Gerencie as reservas DHCP no roteador principal."
+    },
+    "reboot_press_again": {
+      "message": "Nenhuma reinicialização foi enviada. Pressione o mesmo botão novamente em até {seconds} segundos para reiniciar {count} nó(s) Deco on-line. A rede pode cair brevemente."
+    },
+    "reboot_unavailable": {
+      "message": "Reinicialização indisponível. Verifique se a atualização periódica está ativa e os nós Deco estão on-line."
+    },
+    "reboot_not_verified": {
+      "message": "A solicitação não foi confirmada. O Deco já pode estar reiniciando. Aguarde a reconexão antes de tentar novamente."
+    },
+    "iot_wifi_band_unsupported": {
+      "message": "Este interruptor aceita apenas Wi-Fi IoT de 2,4 GHz. Use o aplicativo Deco para outras bandas."
+    },
+    "optional_wifi_unverified": {
+      "message": "Não foi possível confirmar a alteração. Confira o estado no aplicativo Deco antes de tentar novamente."
+    },
+    "optional_wifi_unavailable": {
+      "message": "Este interruptor Wi-Fi está indisponível. Verifique o Deco principal e se a atualização de dados está ativa."
     }
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
-        "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Confiar no certificado HTTPS do Deco",
+        "description": "O Home Assistant obteve o certificado de {host} sem fazer login. SHA-256: {fingerprint}. A primeira obtenção não comprova a identidade do dispositivo. Compare com uma impressão verificada de forma independente antes de confirmar. A verificação da impressão digital substitui a verificação padrão.",
         "data": {
-          "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",
-          "experimental_client_rename_controls": "Mostrar controles experimentais para alterar nomes de clientes",
-          "host": "Host",
-          "username": "Nome de usuário",
-          "password": "Senha",
-          "interval_seconds": "Segundos entre atualizações",
-          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecercomo fora de casa depois de não ser visto."
+          "trust_tls_fingerprint": "Confiar nesta impressão digital HTTPS"
+        }
+      },
+      "user": {
+        "title": "Etapa 1 de 3: Conexão",
+        "description": "Escolha como conectar ao Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (criptografado)",
+          "connection_http": "HTTP (método antigo)"
         }
       },
       "reauth_confirm": {
@@ -43,34 +187,384 @@
           "username": "Nome de usuário",
           "password": "Senha"
         }
-      }
-    },
-    "error": {
-      "invalid_auth": "Autenticação inválida",
-      "timeout_connect": "Tempo limite estabelecendo conexão",
-      "unknown": "Erro inesperado"
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "TP-Link Deco",
-        "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      },
+      "setup_polling": {
+        "title": "Etapa 2 de 3: Clientes e atualização",
+        "description": "O tempo de espera define quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
-          "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",
-          "experimental_client_rename_controls": "Mostrar controles experimentais para alterar nomes de clientes",
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Mostrar opções avançadas"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Atualização avançada",
+        "description": "O tempo de espera define quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecercomo fora de casa depois de não ser visto.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_topology": {
+        "title": "Topologia da rede mesh",
+        "menu_options": {
+          "setup_finish": "Concluir configuração",
+          "topology": "Definir conexão Ethernet"
+        }
+      },
+      "topology": {
+        "title": "Topologia da rede mesh",
+        "description": "Selecione um satélite cabeado sem conexão informada ou edite uma escolha salva.",
+        "data": {
+          "uplink_satellite": "Satélite cabeado"
+        }
+      },
+      "topology_parent": {
+        "title": "Definir conexão Ethernet",
+        "description": "Conexão Ethernet de {satellite}\n\nSelecione o Deco a montante apenas se souber qual é. Uma conexão informada tem prioridade. Deixe em branco para usar apenas a detecção automática.",
+        "data": {
+          "uplink_parent": "Deco a montante",
+          "forget_uplink": "Remover conexão salva"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Nenhuma conexão Ethernet para configurar",
+        "description": "Nenhum satélite cabeado precisa de uma conexão manual nos dados atuais."
+      },
+      "setup_finish": {
+        "title": "Etapa 3 de 3: Concluir",
+        "description": "O Deco respondeu. Os recursos opcionais estão disponíveis nas configurações."
+      },
+      "connection_https": {
+        "title": "HTTPS (criptografado)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
+        "data": {
           "host": "Host",
           "username": "Nome de usuário",
           "password": "Senha",
-          "interval_seconds": "Segundos entre atualizações",
-          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecercomo fora de casa depois de não ser visto."
+          "tls_mode": "Verificação do certificado"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (método antigo)",
+        "description": "Uma conexão que permanece em HTTP não é criptografada.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de usuário",
+          "password": "Senha"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS sem verificação de certificado",
+        "description": "A conexão é criptografada, mas o Home Assistant não pode verificar se está se comunicando com o seu Deco. Continue somente em uma rede local confiável. Uma impressão digital salva só será removida quando você salvar.",
+        "data": {
+          "confirm_unverified_https": "Aceito o risco de usar HTTPS sem verificar o certificado"
+        }
+      },
+      "connection_manual": {
+        "title": "Digitar uma impressão HTTPS verificada",
+        "description": "Use a senha da interface web local do Deco. Verifique o certificado HTTPS antes de aceitá-lo.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
         }
       }
     },
     "error": {
+      "invalid_topology_uplink": "Selecione uma conexão válida nesta rede mesh que não crie um ciclo.",
+      "invalid_tls_fingerprint": "Digite 64 caracteres hexadecimais, com ou sem dois-pontos.",
+      "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
+      "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão do certificado para usar a impressão digital.",
+      "unverified_https_not_confirmed": "Confirme que aceita o risco antes de continuar.",
+      "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que deseja remover a impressão salva.",
+      "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de alterá-la.",
+      "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está salva.",
+      "tls_pin_redirect": "O servidor redirecionou a solicitação. Use o endereço HTTPS final.",
+      "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
       "invalid_auth": "Autenticação inválida",
       "timeout_connect": "Tempo limite estabelecendo conexão",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "connection_requires_http": "Digite um endereço http://.",
+      "connection_requires_https": "Digite um endereço https://."
+    }
+  },
+  "options": {
+    "step": {
+      "satellite_performance": {
+        "title": "Desempenho dos satélites (experimental)",
+        "menu_options": {
+          "satellite_performance_fetch": "Obter impressões digitais HTTPS",
+          "satellite_performance_manual": "Inserir manualmente ou desativar",
+          "back_to_settings": "Voltar às configurações"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Obter certificados dos satélites",
+        "description": "Selecione até oito satélites. O Home Assistant obtém os certificados sem fazer login.",
+        "data": {
+          "performance_satellites": "Satélites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verificar certificados dos satélites",
+        "description": "Compare cada impressão digital SHA-256 com um valor verificado de forma independente. Obter o certificado não comprova a identidade. Se duas forem exibidas, a primeira é a que está salva.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Confiar nas impressões digitais exibidas"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Selecionar um satélite",
+        "description": "Selecione um satélite para ativar ou desativar seus sensores.",
+        "data": {
+          "performance_satellite": "Satélite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certificado HTTPS de {satellite} ({host})",
+        "description": "Informe a impressão digital SHA-256 HTTPS verificada deste satélite, não a do Deco principal ou de SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Impressão digital HTTPS verificada",
+          "remove_satellite_performance": "Desativar e remover a impressão digital salva"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Nenhum satélite para configurar",
+        "description": "Aguarde um satélite com endereço LAN próprio aparecer."
+      },
+      "wifi_fingerprint": {
+        "title": "Confiar no Deco principal",
+        "description": "O Home Assistant obteve a chave SSH pública de `{host}` sem fazer login. SHA-256: `{fingerprint}`. Confirme apenas em uma rede confiável e compare com uma impressão digital verificada, se tiver uma.",
+        "data": {
+          "trust_fingerprint": "Confiar nesta impressão digital SSH"
+        }
+      },
+      "tls_fingerprint": {
+        "title": "Confiar no certificado HTTPS do Deco",
+        "description": "O Home Assistant obteve o certificado de {host} sem fazer login. SHA-256: {fingerprint}. A primeira obtenção não comprova a identidade do dispositivo. Compare com uma impressão verificada de forma independente antes de confirmar. A verificação da impressão digital substitui a verificação padrão.",
+        "data": {
+          "trust_tls_fingerprint": "Confiar nesta impressão digital HTTPS"
+        }
+      },
+      "init": {
+        "title": "Configurações Deco",
+        "menu_options": {
+          "connection": "Conexão e segurança",
+          "polling": "Atualização e presença",
+          "clients": "Clientes e nomes",
+          "wifi": "Wi-Fi",
+          "topology": "Topologia da rede mesh",
+          "satellite_performance": "Desempenho dos satélites (experimental)",
+          "logs": "Logs"
+        }
+      },
+      "connection": {
+        "title": "Conexão e segurança",
+        "description": "Salvo: {current_method}. Abrir outra opção não altera a conexão.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "topology": {
+        "title": "Topologia da rede mesh",
+        "description": "Selecione um satélite cabeado sem conexão informada ou edite uma escolha salva.",
+        "data": {
+          "uplink_satellite": "Satélite cabeado"
+        }
+      },
+      "topology_parent": {
+        "title": "Definir conexão Ethernet",
+        "description": "Conexão Ethernet de {satellite}\n\nSelecione o Deco a montante apenas se souber qual é. Uma conexão informada tem prioridade. Deixe em branco para usar apenas a detecção automática.",
+        "data": {
+          "uplink_parent": "Deco a montante",
+          "forget_uplink": "Remover conexão salva"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Nenhuma conexão Ethernet para configurar",
+        "description": "Nenhum satélite cabeado precisa de uma conexão manual nos dados atuais."
+      },
+      "polling": {
+        "title": "Atualização e presença",
+        "description": "O tempo de espera define quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecercomo fora de casa depois de não ser visto.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Adicionar ou remover uma reserva pode interromper brevemente o Wi-Fi."
+        },
+        "title": "Clientes e nomes",
+        "description": "Isso se aplica apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "experimental_dhcp_reservations": "Permitir alterações nas reservas DHCP (experimental)",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
+          "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",
+          "experimental_client_rename_controls": "Mostrar controles experimentais para alterar nomes de clientes",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Os nomes Wi-Fi são somente leitura. Os controles experimentais usam uma impressão digital SSH separada.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Ativar otimização experimental de Wi-Fi"
+        }
+      },
+      "wifi_details": {
+        "title": "Otimização de Wi-Fi",
+        "description": "A otimização pode mudar os canais e desconectar dispositivos temporariamente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
+          "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",
+          "allow_wifi_automations": "Permitir verificações e otimizações de Wi-Fi por automações"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Aviso: a otimização pode mudar os canais e desconectar dispositivos temporariamente sem confirmação."
+        }
+      },
+      "logs": {
+        "title": "Logs",
+        "description": "O syslog precisa de um receptor. Ele não é necessário para baixar um log.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Receptor syslog",
+        "description": "Use o endereço, a porta e o protocolo do receptor.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Usar o horário do Home Assistant para entradas de syslog com mais de 24 horas"
+        }
+      },
+      "review": {
+        "title": "Revisar alterações",
+        "description": "Nenhuma alteração foi salva ainda.",
+        "menu_options": {
+          "save_settings": "Salvar",
+          "back_to_settings": "Voltar sem salvar"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (criptografado)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de usuário",
+          "password": "Senha",
+          "tls_mode": "Verificação do certificado"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (método antigo)",
+        "description": "Uma conexão que permanece em HTTP não é criptografada.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de usuário",
+          "password": "Senha"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS sem verificação de certificado",
+        "description": "A conexão é criptografada, mas o Home Assistant não pode verificar se está se comunicando com o seu Deco. Continue somente em uma rede local confiável. Uma impressão digital salva só será removida quando você salvar.",
+        "data": {
+          "confirm_unverified_https": "Aceito o risco de usar HTTPS sem verificar o certificado"
+        }
+      },
+      "connection_manual": {
+        "title": "Digitar uma impressão HTTPS verificada",
+        "description": "Use a senha da interface web local do Deco. Verifique o certificado HTTPS antes de aceitá-lo.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Remover a impressão digital HTTPS salva?",
+        "description": "A impressão só será removida depois de confirmar e salvar.",
+        "data": {
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
+        }
+      },
+      "review_connection": {
+        "title": "Revisar alterações",
+        "description": "Salvo: {old_method}\n\nDepois de salvar: {new_method}\n\n{pin_change}\n\nNenhuma alteração foi salva ainda.",
+        "menu_options": {
+          "save_settings": "Salvar",
+          "back_to_settings": "Voltar sem salvar"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Sem alterações",
+        "description": "{old_method} será mantido. {pin_change} Não há nada a salvar.",
+        "menu_options": {
+          "back_to_settings": "Voltar sem salvar"
+        }
+      }
+    },
+    "error": {
+      "invalid_topology_uplink": "Selecione uma conexão válida nesta rede mesh que não crie um ciclo.",
+      "invalid_tls_fingerprint": "Digite 64 caracteres hexadecimais, com ou sem dois-pontos.",
+      "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
+      "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão do certificado para usar a impressão digital.",
+      "unverified_https_not_confirmed": "Confirme que aceita o risco antes de continuar.",
+      "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que deseja remover a impressão salva.",
+      "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de alterá-la.",
+      "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está salva.",
+      "tls_pin_redirect": "O servidor redirecionou a solicitação. Use o endereço HTTPS final.",
+      "satellite_performance_selection": "Selecione entre um e oito satélites.",
+      "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
+      "invalid_auth": "Autenticação inválida",
+      "timeout_connect": "Tempo limite estabelecendo conexão",
+      "unknown": "Erro inesperado",
+      "disable_wifi_before_host_change": "Desative a otimização experimental de Wi-Fi antes de alterar o endereço Deco.",
+      "connection_requires_http": "Digite um endereço http://.",
+      "connection_requires_https": "Digite um endereço https://."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Verificação padrão",
+        "retrieve": "Obter impressão digital HTTPS",
+        "manual": "Digitar impressão digital HTTPS",
+        "unverified": "Sem verificação de certificado (menos seguro)",
+        "keep": "Manter a impressão digital HTTPS salva"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (método antigo)",
+        "https_pinned": "HTTPS com impressão digital",
+        "https_standard": "HTTPS com verificação padrão",
+        "https_unverified": "HTTPS sem verificação",
+        "pin_kept": "A impressão digital permanece igual.",
+        "pin_added": "Uma nova impressão digital será salva.",
+        "pin_replaced": "A impressão digital será substituída.",
+        "pin_removed": "A impressão digital será removida.",
+        "no_pin": "Nenhuma impressão digital será salva.",
+        "edit_https": "Editar HTTPS (atual)",
+        "edit_http": "Editar HTTP (atual)",
+        "switch_https": "Mudar para HTTPS",
+        "switch_http": "Mudar para HTTP"
+      }
     }
   }
 }

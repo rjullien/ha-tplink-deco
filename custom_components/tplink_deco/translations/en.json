@@ -1,56 +1,212 @@
 {
   "entity": {
+    "switch": {
+      "wifi_guest_switch": {
+        "name": "Guest Wi-Fi"
+      },
+      "wifi_iot_switch": {
+        "name": "IoT Wi-Fi 2.4 GHz"
+      }
+    },
+    "sensor": {
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "router": "Router",
+          "access_point": "Access point",
+          "unknown": "Unknown"
+        }
+      },
+      "address_reservations": {
+        "name": "DHCP address reservations"
+      },
+      "mesh_health_last_check": {
+        "name": "Last mesh check"
+      },
+      "satellite_cpu_usage": {
+        "name": "CPU usage (satellite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Memory usage (satellite)"
+      },
+      "wifi_channel": {
+        "name": "Wi-Fi channel {band}"
+      },
+      "wifi_channel_width": {
+        "name": "Wi-Fi channel width {band}"
+      },
+      "wifi_optimization_advice": {
+        "name": "Wi-Fi optimization advice",
+        "state": {
+          "optimal": "No optimization recommended",
+          "optimizable": "Optimization recommended",
+          "scanning": "Scan request in progress",
+          "confirm_optimization": "Press Optimize again to confirm",
+          "optimizing": "Optimization in progress"
+        }
+      }
+    },
     "select": {
       "client_access": {
         "name": "Client access: 1. Select client",
-        "state": { "select_client": "Choose a client" }
+        "state": {
+          "select_client": "Choose a client"
+        }
       },
       "client_to_rename": {
         "name": "Client rename: 1. Select client",
-        "state": { "select_client": "Choose a client" }
+        "state": {
+          "select_client": "Choose a client"
+        }
       }
     },
     "text": {
-      "new_client_name": { "name": "Client rename: 2. New name" }
+      "new_client_name": {
+        "name": "Client rename: 2. New name"
+      }
     },
     "button": {
-      "block_client": { "name": "Client access: 2. Block" },
-      "unblock_client": { "name": "Client access: 3. Unblock" },
+      "mesh_health_check": {
+        "name": "Check mesh health"
+      },
+      "reboot_deco": {
+        "name": "Reboot Deco"
+      },
+      "reboot_mesh": {
+        "name": "Reboot mesh"
+      },
+      "wifi_scan": {
+        "name": "Scan Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimize Wi-Fi"
+      },
+      "block_client": {
+        "name": "Client access: 2. Block"
+      },
+      "unblock_client": {
+        "name": "Client access: 3. Unblock"
+      },
       "refresh_client_block_list": {
         "name": "Client access: 4. Refresh block list"
       },
-      "rename_client": { "name": "Client rename: 3. Apply" }
+      "rename_client": {
+        "name": "Client rename: 3. Apply"
+      }
+    }
+  },
+  "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remove DHCP reservation (experimental)",
+      "description": "Requires a Deco in router mode that serves DHCP. Removing a reservation can briefly interrupt Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Client tracker",
+          "description": "Select the client whose reservation you want to remove."
+        },
+        "confirm": {
+          "name": "Confirm removal",
+          "description": "I want to remove this reservation."
+        }
+      }
+    },
+    "reserve_current_ip": {
+      "name": "Reserve current client IP (experimental)",
+      "description": "Requires a Deco in router mode that serves DHCP. Existing reservations are not replaced. Adding a DHCP reservation may briefly interrupt Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Client tracker",
+          "description": "Select a connected client, not a Deco node."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "reservation_client_required": {
+      "message": "Select a TP-Link Deco client tracker, not a Deco node."
+    },
+    "reservation_client_offline": {
+      "message": "Select a client the Deco reports as online."
+    },
+    "reservation_ipv4_required": {
+      "message": "The client has no usable IPv4 address."
+    },
+    "reservation_existing_client": {
+      "message": "This client already has a different reservation. It was not changed."
+    },
+    "reservation_address_taken": {
+      "message": "This IPv4 address is already reserved for another client."
+    },
+    "reservation_table_full": {
+      "message": "The Deco reservation table is full."
+    },
+    "reservation_mode_unknown": {
+      "message": "Could not verify Deco router mode. No change was sent."
+    },
+    "reservation_unsupported": {
+      "message": "This Deco firmware does not support DHCP reservation changes."
+    },
+    "reservation_not_verified": {
+      "message": "The Deco did not confirm the reservation change. Check the Deco app before retrying."
+    },
+    "reservation_writes_disabled": {
+      "message": "Enable experimental DHCP reservation changes in the Deco options first."
+    },
+    "reservation_access_point": {
+      "message": "Your Deco is in access point mode. Manage DHCP reservations on your main router."
+    },
+    "wifi_automation_disabled": {
+      "message": "Enable Wi-Fi optimization and Wi-Fi automations in this Deco entry's options before using this action."
+    },
+    "wifi_automation_scan_required": {
+      "message": "A recent, unused scan ID with a confirmed recommendation is required. Run Scan Wi-Fi again before optimizing."
+    },
+    "wifi_automation_scan_throttled": {
+      "message": "Wait at least five minutes between automated Wi-Fi scan requests."
+    },
+    "reboot_press_again": {
+      "message": "No reboot sent. Press the same button again within {seconds} seconds to reboot {count} online Deco node(s). The network may briefly disconnect."
+    },
+    "reboot_unavailable": {
+      "message": "Reboot unavailable. Check that polling is on and the target Deco nodes are online."
+    },
+    "reboot_not_verified": {
+      "message": "The reboot request was not confirmed. The Deco may already be restarting. Wait for it to reconnect before trying again."
+    },
+    "iot_wifi_band_unsupported": {
+      "message": "This switch supports IoT Wi-Fi on 2.4 GHz only. Use the Deco app for other band settings."
+    },
+    "optional_wifi_unavailable": {
+      "message": "This Wi-Fi switch is unavailable. Check the main Deco and whether polling is enabled."
+    },
+    "optional_wifi_unverified": {
+      "message": "The change could not be verified. Check the current status in the Deco app before trying again."
+    },
+    "wifi_optimization_busy": {
+      "message": "The main Deco is unavailable or a Wi-Fi action is already running."
+    },
+    "wifi_optimization_not_recommended": {
+      "message": "The Deco does not currently recommend Wi-Fi optimization. Run a scan if needed."
+    },
+    "wifi_optimization_unconfirmed": {
+      "message": "The Deco did not confirm the outcome. Check its status before trying to optimize again."
     }
   },
   "config": {
     "step": {
-      "user": {
-        "description": "Use the credentials for the admin web portal. See the documentation for setup details.",
+      "tls_fingerprint": {
+        "title": "Trust the Deco HTTPS certificate",
+        "description": "Home Assistant retrieved the HTTPS certificate from {host} without logging in. SHA-256: {fingerprint}. First-use retrieval does not prove the device's identity. Compare it with an independently verified fingerprint before trusting it. Confirming switches this connection from standard certificate checks to fingerprint verification.",
         "data": {
-          "host": "Host",
-          "username": "Username",
-          "password": "Password",
-          "scan_interval": "Seconds between updates",
-          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
-          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
-          "timeout_seconds": "Timeout seconds",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verify SSL certificate is valid",
-          "link_client_devices": "Link client trackers to devices by MAC address",
-          "enable_new_client_trackers": "Enable trackers for new clients",
-          "experimental_client_block_controls": "Show experimental client blocking controls",
-          "experimental_client_rename_controls": "Show experimental client renaming controls",
-          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix",
-          "syslog_enabled": "Forward the Deco system log to a syslog server",
-          "syslog_host": "Syslog server host",
-          "syslog_port": "Syslog server port",
-          "syslog_protocol": "Syslog protocol",
-          "syslog_log_level": "Minimum system log level to forward",
-          "syslog_interval": "Syslog forwarding interval in seconds"
+          "trust_tls_fingerprint": "Trust this HTTPS certificate fingerprint"
+        }
+      },
+      "user": {
+        "title": "Step 1 of 3: Connection",
+        "description": "Choose how Home Assistant connects to the Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (encrypted)",
+          "connection_http": "HTTP (legacy)"
         }
       },
       "reauth_confirm": {
@@ -59,49 +215,88 @@
           "username": "Username",
           "password": "Password"
         }
-      }
-    },
-    "abort": {
-      "reauth_successful": "Reauthentication successful"
-    },
-    "error": {
-      "invalid_auth": "Invalid authentication",
-      "invalid_host": "Unable to connect to host.",
-      "timeout_connect": "Timeout establishing connection",
-      "unknown": "Unexpected error",
-      "syslog_host_required": "Enter a syslog server host to enable forwarding.",
-      "invalid_device_list_interval": "Enter 0 to disable automatic Deco status updates, or an interval of at least 10 seconds."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "description": "Use the credentials for the admin web portal. See the documentation for setup details.",
+      },
+      "setup_polling": {
+        "title": "Step 2 of 3: Clients and polling",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Show advanced polling settings"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Advanced polling",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_topology": {
+        "title": "Mesh topology",
+        "menu_options": {
+          "setup_finish": "Finish setup",
+          "topology": "Set Ethernet uplink"
+        }
+      },
+      "topology": {
+        "title": "Mesh topology",
+        "description": "Choose a wired satellite without a reported uplink, or edit a saved choice.",
+        "data": {
+          "uplink_satellite": "Wired satellite"
+        }
+      },
+      "topology_parent": {
+        "title": "Set Ethernet uplink",
+        "description": "Ethernet uplink for {satellite}\n\nChoose the upstream Deco only if you know it. A reported link always takes priority. Leave blank for automatic detection only.",
+        "data": {
+          "uplink_parent": "Upstream Deco",
+          "forget_uplink": "Remove saved uplink"
+        }
+      },
+      "topology_unavailable": {
+        "title": "No Ethernet fallback to configure",
+        "description": "No wired satellite needs a manual uplink in the current data."
+      },
+      "setup_finish": {
+        "title": "Step 3 of 3: Finish",
+        "description": "The Deco responded. Optional controls and log forwarding can be configured later in the integration options."
+      },
+      "connection_https": {
+        "title": "HTTPS (encrypted)",
+        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Username",
           "password": "Password",
-          "scan_interval": "Seconds between updates",
-          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
-          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
-          "timeout_seconds": "Timeout seconds",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verify SSL certificate is valid",
-          "link_client_devices": "Link client trackers to devices by MAC address",
-          "enable_new_client_trackers": "Enable trackers for new clients",
-          "experimental_client_block_controls": "Show experimental client blocking controls",
-          "experimental_client_rename_controls": "Show experimental client renaming controls",
-          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix",
-          "syslog_enabled": "Forward the Deco system log to a syslog server",
-          "syslog_host": "Syslog server host",
-          "syslog_port": "Syslog server port",
-          "syslog_protocol": "Syslog protocol",
-          "syslog_log_level": "Minimum system log level to forward",
-          "syslog_interval": "Syslog forwarding interval in seconds"
+          "tls_mode": "Certificate verification"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (legacy)",
+        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS without certificate verification",
+        "description": "The connection is encrypted, but Home Assistant cannot verify that it is talking to your Deco. Only continue on a trusted local network. Any saved fingerprint will be removed only when you save.",
+        "data": {
+          "confirm_unverified_https": "I accept the risk of using HTTPS without certificate verification"
+        }
+      },
+      "connection_manual": {
+        "title": "Enter a verified HTTPS fingerprint",
+        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "HTTPS certificate fingerprint (SHA-256)",
+          "confirm_tls_fingerprint": "Confirm this fingerprint change"
         }
       }
     },
@@ -109,12 +304,312 @@
       "reauth_successful": "Reauthentication successful"
     },
     "error": {
+      "invalid_topology_uplink": "Choose a valid uplink in this mesh that does not create a loop.",
+      "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
+      "tls_fingerprint_requires_https": "Use a direct https:// address.",
+      "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",
+      "unverified_https_not_confirmed": "Confirm that you accept the risk before continuing.",
+      "tls_fingerprint_not_confirmed": "Confirm that you verified the new fingerprint or intend to remove the saved one.",
+      "tls_pin_mismatch": "The Deco certificate does not match the saved fingerprint. Verify it before changing the pin.",
+      "tls_enrollment_conflict": "Choose either to retrieve a fingerprint or remove the saved fingerprint.",
+      "tls_pin_redirect": "The endpoint redirected. Use the final HTTPS address.",
+      "tls_pin_handshake": "TLS negotiation failed. Check the HTTPS address and port.",
       "invalid_auth": "Invalid authentication",
       "invalid_host": "Unable to connect to host.",
       "timeout_connect": "Timeout establishing connection",
       "unknown": "Unexpected error",
       "syslog_host_required": "Enter a syslog server host to enable forwarding.",
-      "invalid_device_list_interval": "Enter 0 to disable automatic Deco status updates, or an interval of at least 10 seconds."
+      "invalid_device_list_interval": "Enter 0 to disable automatic Deco status updates, or an interval of at least 10 seconds.",
+      "connection_requires_http": "Enter an address starting with http://.",
+      "connection_requires_https": "Enter an address starting with https://."
+    }
+  },
+  "options": {
+    "step": {
+      "satellite_performance": {
+        "title": "Select a satellite",
+        "menu_options": {
+          "satellite_performance_fetch": "Fetch HTTPS fingerprints",
+          "satellite_performance_manual": "Enter manually or disable",
+          "back_to_settings": "Back to settings"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Fetch satellite certificates",
+        "description": "Select up to eight satellites. Home Assistant retrieves their certificates without logging in.",
+        "data": {
+          "performance_satellites": "Satellites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verify the satellite certificates",
+        "description": "Compare each SHA-256 fingerprint with an independently verified value. Retrieval alone does not prove a satellite’s identity. If two fingerprints are shown, the saved one is first.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Trust all shown HTTPS fingerprints"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Select a satellite",
+        "description": "Choose a satellite to enable or disable its CPU and memory sensors.",
+        "data": {
+          "performance_satellite": "Satellite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS certificate for {satellite} ({host})",
+        "description": "Enter the independently verified SHA-256 HTTPS fingerprint for this satellite, not the main Deco or SSH fingerprint.",
+        "data": {
+          "satellite_tls_fingerprint": "Verified HTTPS fingerprint",
+          "remove_satellite_performance": "Disable and remove the saved fingerprint"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "No satellite to configure",
+        "description": "Wait for a satellite with its own LAN address to appear."
+      },
+      "wifi_fingerprint": {
+        "title": "Trust your main Deco",
+        "description": "Home Assistant retrieved the public SSH host key for `{host}` without logging in. SHA-256: `{fingerprint}`. Confirm only if this is your own main Deco and you trust the network. If you have already verified its fingerprint, compare it with the value shown here.",
+        "data": {
+          "trust_fingerprint": "Trust this SSH fingerprint"
+        }
+      },
+      "tls_fingerprint": {
+        "title": "Trust the Deco HTTPS certificate",
+        "description": "Home Assistant retrieved the HTTPS certificate from {host} without logging in. SHA-256: {fingerprint}. First-use retrieval does not prove the device's identity. Compare it with an independently verified fingerprint before trusting it. Confirming switches this connection from standard certificate checks to fingerprint verification.",
+        "data": {
+          "trust_tls_fingerprint": "Trust this HTTPS certificate fingerprint"
+        }
+      },
+      "init": {
+        "title": "Deco settings",
+        "menu_options": {
+          "connection": "Connection and security",
+          "polling": "Polling and presence",
+          "clients": "Clients and device names",
+          "wifi": "Wi-Fi",
+          "topology": "Mesh topology",
+          "satellite_performance": "Satellite performance (experimental)",
+          "logs": "Logs"
+        }
+      },
+      "connection": {
+        "title": "Connection and security",
+        "description": "Stored: {current_method}. Opening another method does not change it.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "topology": {
+        "title": "Mesh topology",
+        "description": "Choose a wired satellite without a reported uplink, or edit a saved choice.",
+        "data": {
+          "uplink_satellite": "Wired satellite"
+        }
+      },
+      "topology_parent": {
+        "title": "Set Ethernet uplink",
+        "description": "Ethernet uplink for {satellite}\n\nChoose the upstream Deco only if you know it. A reported link always takes priority. Leave blank for automatic detection only.",
+        "data": {
+          "uplink_parent": "Upstream Deco",
+          "forget_uplink": "Remove saved uplink"
+        }
+      },
+      "topology_unavailable": {
+        "title": "No Ethernet fallback to configure",
+        "description": "No wired satellite needs a manual uplink in the current data."
+      },
+      "polling": {
+        "title": "Polling and presence",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Adding or removing a DHCP reservation may briefly interrupt Wi-Fi."
+        },
+        "title": "Clients and device names",
+        "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "experimental_dhcp_reservations": "Allow DHCP reservation changes (experimental)",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
+          "experimental_client_block_controls": "Show experimental client blocking controls",
+          "experimental_client_rename_controls": "Show experimental client renaming controls",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Wi-Fi names are read-only. Experimental controls use a separate SSH fingerprint, not the HTTPS certificate.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Enable experimental Wi-Fi optimization"
+        }
+      },
+      "wifi_details": {
+        "title": "Wi-Fi optimization",
+        "description": "Optimization via automations can change channels and briefly disconnect devices without a second confirmation.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "TP-Link owner account email",
+          "renew_wifi_fingerprint": "Retrieve and confirm the SSH fingerprint again",
+          "allow_wifi_automations": "Allow Wi-Fi scans and optimization via automations"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Warning: optimization can change channels and briefly disconnect devices without confirmation."
+        }
+      },
+      "logs": {
+        "title": "Logs",
+        "description": "Syslog forwards logs to a separate receiver. It is not needed to download a single log.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Syslog receiver",
+        "description": "Choose the receiver address and match its port and protocol.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Use Home Assistant time for syslog entries over 24 hours old"
+        }
+      },
+      "review": {
+        "title": "Review changes",
+        "description": "Nothing has been saved yet.",
+        "menu_options": {
+          "save_settings": "Save changes",
+          "back_to_settings": "Back without saving"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (encrypted)",
+        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password",
+          "tls_mode": "Certificate verification"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (legacy)",
+        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "connection_unverified": {
+        "title": "HTTPS without certificate verification",
+        "description": "The connection is encrypted, but Home Assistant cannot verify that it is talking to your Deco. Only continue on a trusted local network. Any saved fingerprint will be removed only when you save.",
+        "data": {
+          "confirm_unverified_https": "I accept the risk of using HTTPS without certificate verification"
+        }
+      },
+      "connection_manual": {
+        "title": "Enter a verified HTTPS fingerprint",
+        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "HTTPS certificate fingerprint (SHA-256)",
+          "confirm_tls_fingerprint": "Confirm this fingerprint change"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Remove the saved HTTPS fingerprint?",
+        "description": "Continuing without this pin removes it only after you confirm and save the connection settings.",
+        "data": {
+          "confirm_tls_fingerprint": "Confirm this fingerprint change"
+        }
+      },
+      "review_connection": {
+        "title": "Review changes",
+        "description": "Stored: {old_method}\n\nAfter saving: {new_method}\n\n{pin_change}\n\nNothing has been saved yet.",
+        "menu_options": {
+          "save_settings": "Save changes",
+          "back_to_settings": "Back without saving"
+        }
+      },
+      "connection_unchanged": {
+        "title": "No changes",
+        "description": "{old_method} stays active. {pin_change} Nothing needs to be saved.",
+        "menu_options": {
+          "back_to_settings": "Back without saving"
+        }
+      }
+    },
+    "abort": {
+      "reauth_successful": "Reauthentication successful"
+    },
+    "error": {
+      "invalid_topology_uplink": "Choose a valid uplink in this mesh that does not create a loop.",
+      "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
+      "tls_fingerprint_requires_https": "Use a direct https:// address.",
+      "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",
+      "unverified_https_not_confirmed": "Confirm that you accept the risk before continuing.",
+      "tls_fingerprint_not_confirmed": "Confirm that you verified the new fingerprint or intend to remove the saved one.",
+      "tls_pin_mismatch": "The Deco certificate does not match the saved fingerprint. Verify it before changing the pin.",
+      "tls_enrollment_conflict": "Choose either to retrieve a fingerprint or remove the saved fingerprint.",
+      "tls_pin_redirect": "The endpoint redirected. Use the final HTTPS address.",
+      "satellite_performance_selection": "Select one to eight listed satellites.",
+      "tls_pin_handshake": "TLS negotiation failed. Check the HTTPS address and port.",
+      "invalid_auth": "Invalid authentication",
+      "invalid_host": "Unable to connect to host.",
+      "timeout_connect": "Timeout establishing connection",
+      "unknown": "Unexpected error",
+      "syslog_host_required": "Enter a syslog server host to enable forwarding.",
+      "invalid_device_list_interval": "Enter 0 to disable automatic Deco status updates, or an interval of at least 10 seconds.",
+      "wifi_optimization_email_required": "Enter the TP-Link owner account email address.",
+      "wifi_fingerprint_unavailable": "Could not read the SSH fingerprint. Check the main Deco address and whether its firmware supports Wi-Fi optimization.",
+      "wifi_tmp_connection_refused": "The main Deco refused the local app connection on TCP port 20001, which Wi-Fi optimization and the Wi-Fi switches require. This was observed on a Deco in Access Point mode; check the operation mode in the Deco app.",
+      "wifi_fingerprint_dependency_failed": "Home Assistant could not install the Wi-Fi optimization dependency. Check its internet connection and try again.",
+      "wifi_fingerprint_not_confirmed": "Confirm the fingerprint to enable Wi-Fi optimization.",
+      "disable_wifi_before_host_change": "Disable experimental Wi-Fi in the Wi-Fi section before changing the Deco address.",
+      "connection_requires_http": "Enter an address starting with http://.",
+      "connection_requires_https": "Enter an address starting with https://."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Standard certificate verification",
+        "retrieve": "Retrieve HTTPS fingerprint",
+        "manual": "Enter HTTPS fingerprint manually",
+        "unverified": "No certificate verification (less secure)",
+        "keep": "Keep the saved HTTPS fingerprint"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (legacy)",
+        "https_pinned": "HTTPS with a fingerprint",
+        "https_standard": "HTTPS with standard verification",
+        "https_unverified": "HTTPS without certificate verification",
+        "pin_kept": "The stored fingerprint stays the same.",
+        "pin_added": "A new fingerprint will be saved.",
+        "pin_replaced": "The stored fingerprint will be replaced.",
+        "pin_removed": "The stored fingerprint will be removed.",
+        "no_pin": "No fingerprint is stored with this choice.",
+        "edit_https": "HTTPS (current) - edit",
+        "edit_http": "HTTP (current) - edit",
+        "switch_https": "Switch to HTTPS",
+        "switch_http": "Switch to legacy HTTP"
+      }
     }
   },
   "issues": {

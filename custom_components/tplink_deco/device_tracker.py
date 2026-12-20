@@ -8,8 +8,6 @@ from homeassistant.components.device_tracker.const import ATTR_IP
 from homeassistant.components.device_tracker.const import ATTR_MAC
 from homeassistant.components.device_tracker.const import SourceType
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_HW_VERSION
-from homeassistant.const import ATTR_SW_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -37,6 +35,7 @@ from .const import ATTR_INTERNET_STATUS_MESSAGE
 from .const import ATTR_MASTER
 from .const import ATTR_PARENT_DEVICE_ID
 from .const import ATTR_PARENT_MAC
+from .const import ATTR_RESERVED_IP
 from .const import ATTR_RX_RATE_BAND2_4
 from .const import ATTR_RX_RATE_BAND5
 from .const import ATTR_SIGNAL_BAND2_4
@@ -47,6 +46,7 @@ from .const import ATTR_SIGNAL_STRENGTH_BAND5
 from .const import ATTR_SIGNAL_STRENGTH_BAND6
 from .const import ATTR_TX_RATE_BAND2_4
 from .const import ATTR_TX_RATE_BAND5
+from .const import ATTR_UPLINK_SOURCE
 from .const import ATTR_UP_KILOBYTES_PER_S
 from .const import ATTR_WIRED_PORTS
 from .const import ATTR_WIRED_PORT_SPEED_MIN
@@ -59,6 +59,7 @@ from .const import CONF_ENABLE_NEW_CLIENT_TRACKERS
 from .const import CONF_LINK_CLIENT_DEVICES
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import DEFAULT_ENABLE_NEW_CLIENT_TRACKERS
 from .const import DEFAULT_LINK_CLIENT_DEVICES
 from .const import DEVICE_TYPE_CLIENT
@@ -71,8 +72,11 @@ from .coordinator import TpLinkDecoClient
 from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
 from .device import create_device_info
+from .reservations import TplinkDecoReservationsUpdateCoordinator
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
+ATTR_HW_VERSION = "hw_version"
+ATTR_SW_VERSION = "sw_version"
 ATTR_UI_DEVICE_NAME = "ui_device_name"
 
 
@@ -92,6 +96,7 @@ async def async_setup_entry(
     data = hass.data[DOMAIN][entry.entry_id]
     coordinator_decos = data[COORDINATOR_DECOS_KEY]
     coordinator_clients = data[COORDINATOR_CLIENTS_KEY]
+    coordinator_reservations = data[COORDINATOR_RESERVATIONS_KEY]
     client_prefix = entry.data[CONF_CLIENT_PREFIX]
     client_postfix = entry.data[CONF_CLIENT_POSTFIX]
     deco_prefix = entry.data[CONF_DECO_PREFIX]
@@ -113,6 +118,7 @@ async def async_setup_entry(
         enable_new_client_trackers=entry.data.get(
             CONF_ENABLE_NEW_CLIENT_TRACKERS, DEFAULT_ENABLE_NEW_CLIENT_TRACKERS
         ),
+        coordinator_reservations=coordinator_reservations,
     )
 
 
@@ -172,6 +178,7 @@ def _async_setup_clients(
     link_client_devices: bool,
     *,
     enable_new_client_trackers: bool,
+    coordinator_reservations: TplinkDecoReservationsUpdateCoordinator | None = None,
 ):
     tracked_clients = set()
 
@@ -194,6 +201,7 @@ def _async_setup_clients(
                     client_postfix,
                     link_client_devices,
                     enabled_by_default=enable_new_client_trackers,
+                    coordinator_reservations=coordinator_reservations,
                 )
             )
             tracked_clients.add(mac)
@@ -331,6 +339,9 @@ class TplinkDecoDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
         if (uplink_mac := data.uplinks.get(self._deco.mac)) is not None:
             attributes[ATTR_DECO_DEVICE] = data.decos[uplink_mac].name
             attributes[ATTR_DECO_MAC] = uplink_mac
+            attributes[ATTR_UPLINK_SOURCE] = (
+                "manual" if self._deco.mac in data.manual_uplinks else "reported"
+            )
 
         for key, value in self._deco.extra.items():
             attributes.setdefault(key, value)
@@ -394,12 +405,14 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         link_client_devices: bool,
         *,
         enabled_by_default: bool,
+        coordinator_reservations: TplinkDecoReservationsUpdateCoordinator | None = None,
     ) -> None:
         """Initialize a TP-Link Deco device."""
         self._attr_connection_type = None
         self._attr_client_type = None
         self._attr_wire_type = None
         self._attr_client_mesh = None
+        self._coordinator_reservations = coordinator_reservations
         self._attr_deco_mac = None
         self._enable_new_client_tracker = enabled_by_default
         self._attr_interface = None
@@ -428,16 +441,17 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         # Restore old state
         old_state = await self.async_get_last_state()
         if old_state is not None:
-            if self._attr_connection_type is None:
-                self._attr_connection_type = old_state.attributes.get(
-                    ATTR_CONNECTION_TYPE
-                )
             if self._attr_client_type is None:
                 self._attr_client_type = old_state.attributes.get(ATTR_CLIENT_TYPE)
-            if self._attr_deco_mac is None:
-                self._attr_deco_mac = old_state.attributes.get(ATTR_DECO_MAC)
-            if self._attr_interface is None:
-                self._attr_interface = old_state.attributes.get(ATTR_INTERFACE)
+            if not self._client.ambiguous_deco_macs:
+                if self._attr_connection_type is None:
+                    self._attr_connection_type = old_state.attributes.get(
+                        ATTR_CONNECTION_TYPE
+                    )
+                if self._attr_deco_mac is None:
+                    self._attr_deco_mac = old_state.attributes.get(ATTR_DECO_MAC)
+                if self._attr_interface is None:
+                    self._attr_interface = old_state.attributes.get(ATTR_INTERFACE)
             if self._attr_ip_address is None:
                 self._attr_ip_address = old_state.attributes.get(ATTR_IP)
             self.async_write_ha_state()
@@ -507,6 +521,13 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
             ATTR_DECO_MAC: self._attr_deco_mac,
             ATTR_UI_DEVICE_NAME: self._attr_name,
         }
+        if (
+            self._coordinator_reservations is not None
+            and self._coordinator_reservations.data is not None
+        ):
+            attributes[ATTR_RESERVED_IP] = (
+                self._coordinator_reservations.reserved_ip_for(self._mac_address)
+            )
         if not self._link_client_devices:
             attributes[ATTR_MAC] = self._mac_address
         for key, value in self._client.extra.items():
@@ -529,10 +550,11 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         if self._update_from_client():
             self.async_write_ha_state()
 
-    def _update_from_client(self) -> None:
+    def _update_from_client(self) -> bool:
         """Update data from client."""
         changed = False
-        if self._client.connection_type is not None:
+        attachment_ambiguous = bool(self._client.ambiguous_deco_macs)
+        if attachment_ambiguous or self._client.connection_type is not None:
             self._attr_connection_type = self._client.connection_type
             changed = True
         if self._client.client_type is not None:
@@ -544,10 +566,10 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         if self._client.client_mesh is not None:
             self._attr_client_mesh = self._client.client_mesh
             changed = True
-        if self._client.deco_mac is not None:
+        if attachment_ambiguous or self._client.deco_mac is not None:
             self._attr_deco_mac = self._client.deco_mac
             changed = True
-        if self._client.interface is not None:
+        if attachment_ambiguous or self._client.interface is not None:
             self._attr_interface = self._client.interface
             changed = True
         if self._client.ip_address is not None:

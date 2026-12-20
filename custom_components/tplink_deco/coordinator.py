@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 from .api import TplinkDecoApi
 from .api import _RAW_RESPONSE_SECRET_KEYS
 from .api import normalize_name
+from .const import CONF_MANUAL_UPLINKS
 from .const import DOMAIN
 from .const import SIGNAL_CLIENT_ADDED
 from .const import SIGNAL_DECO_ADDED
@@ -355,6 +356,17 @@ def _normalized_bssid(value: object) -> str | None:
     return mac
 
 
+def has_wired_backhaul(deco: TpLinkDeco) -> bool:
+    """Return whether the current connection includes Ethernet."""
+    connection_types = deco.connection_type
+    if not isinstance(connection_types, list):
+        connection_types = [connection_types]
+    return any(
+        isinstance(value, str) and value.strip().lower() in {"wired", "ethernet", "lan"}
+        for value in connection_types
+    )
+
+
 def _find_uplink(deco: TpLinkDeco, connected: list[TpLinkDeco]) -> str | None:
     if deco.parent_device_id is not None:
         parents = [
@@ -363,13 +375,7 @@ def _find_uplink(deco: TpLinkDeco, connected: list[TpLinkDeco]) -> str | None:
         if parents:
             return parents[0] if len(parents) == 1 and parents[0] != deco.mac else None
 
-    connection_types = deco.connection_type
-    if not isinstance(connection_types, list):
-        connection_types = [connection_types]
-    if any(
-        isinstance(value, str) and value.strip().lower() in {"wired", "ethernet"}
-        for value in connection_types
-    ):
+    if has_wired_backhaul(deco):
         return None
 
     exact = set()
@@ -400,7 +406,12 @@ def _resolve_deco_uplinks(decos: dict[str, TpLinkDeco]) -> dict[str, str]:
         for deco in connected
         if not deco.master and (uplink := _find_uplink(deco, connected)) is not None
     }
-    # Conflicting snapshots must not produce loops in topology consumers.
+    cyclic_nodes = _cyclic_uplinks(uplinks)
+    return {mac: uplink for mac, uplink in uplinks.items() if mac not in cyclic_nodes}
+
+
+def _cyclic_uplinks(uplinks: dict[str, str]) -> set[str]:
+    """Find the nodes whose outgoing edges are part of a cycle."""
     cyclic_nodes = set()
     for node in uplinks:
         path = []
@@ -409,7 +420,42 @@ def _resolve_deco_uplinks(decos: dict[str, TpLinkDeco]) -> dict[str, str]:
             node = uplinks[node]
         if node in path:
             cyclic_nodes.update(path[path.index(node) :])
-    return {mac: uplink for mac, uplink in uplinks.items() if mac not in cyclic_nodes}
+    return cyclic_nodes
+
+
+def _client_sighting_rank(data: dict[str, Any]) -> tuple[int, int]:
+    online = data.get("online")
+    connection = data.get("connection_type")
+    if isinstance(connection, str) and connection.lower().startswith("band"):
+        attachment = 2
+    elif connection == "wired":
+        attachment = 1
+    else:
+        attachment = 0
+    return (2 if online is True else int(online is not False), attachment)
+
+
+def _resolve_client_sightings(
+    sightings: list[tuple[str, dict[str, Any]]],
+) -> tuple[dict[str, Any], str | None, frozenset[str]]:
+    """Prefer a live wireless attachment over a duplicate wired sighting."""
+    best_rank = max(_client_sighting_rank(data) for _, data in sightings)
+    best = [
+        (node, data)
+        for node, data in sightings
+        if _client_sighting_rank(data) == best_rank
+    ]
+    node, data = min(best, key=lambda sighting: sighting[0])
+    nodes = frozenset(node for node, _ in best)
+    if len(nodes) == 1:
+        return data, node, frozenset()
+
+    # Keep one coherent client record, but don't guess which Deco it belongs to.
+    data = data.copy()
+    for key in ("connection_type", "interface"):
+        if any(other.get(key) != data.get(key) for _, other in best):
+            data.pop(key, None)
+    return data, None, nodes
 
 
 class TpLinkDecoClient:
@@ -429,17 +475,21 @@ class TpLinkDecoClient:
         self.down_kilobytes_per_s = 0
         self.up_kilobytes_per_s = 0
         self.deco_mac = None
+        self.ambiguous_deco_macs: frozenset[str] = frozenset()
         self.last_activity = None
         self.extra: dict[str, Any] = {}
 
     def update(
         self,
         data: dict[str, Any],
-        deco_mac: str,
+        deco_mac: str | None,
         utc_point_in_time: datetime,
+        *,
+        ambiguous_deco_macs: frozenset[str] = frozenset(),
     ) -> None:
         self.deco_mac = deco_mac
-        self.name = data.get("name")
+        self.ambiguous_deco_macs = ambiguous_deco_macs
+        self.name = normalize_name(data.get("name"))
         self.ip_address = filter_invalid_ip(data.get("ip"))
         # client_list only returns connected clients, so a listed client is
         # online even if the firmware omits the "online" field.
@@ -462,10 +512,28 @@ class TpLinkDecoData:
         self,
         master_deco: TpLinkDeco = None,
         decos: dict[str, TpLinkDeco] = None,
+        manual_uplinks: dict[str, str] | None = None,
     ) -> None:
         self.master_deco = master_deco
         self.decos = {} if decos is None else decos
-        self.uplinks = _resolve_deco_uplinks(self.decos)
+        self.reported_uplinks = _resolve_deco_uplinks(self.decos)
+        online = {mac for mac, deco in self.decos.items() if deco.online}
+        candidates = {
+            mac: parent
+            for mac, parent in (manual_uplinks or {}).items()
+            if mac in online
+            and parent in online
+            and mac != parent
+            and mac not in self.reported_uplinks
+            and not self.decos[mac].master
+            and has_wired_backhaul(self.decos[mac])
+        }
+        # A manual edge must never suppress a reported edge, even in a mixed cycle.
+        cyclic = _cyclic_uplinks(self.reported_uplinks | candidates)
+        self.manual_uplinks = {
+            mac: parent for mac, parent in candidates.items() if mac not in cyclic
+        }
+        self.uplinks = self.reported_uplinks | self.manual_uplinks
 
 
 class TplinkDecoUpdateCoordinator(DataUpdateCoordinator):
@@ -648,7 +716,12 @@ class TplinkDecoUpdateCoordinator(DataUpdateCoordinator):
                 old_deco.internet_online = False
                 decos[mac] = old_deco
 
-        self.data = TpLinkDecoData(master_deco, decos)
+        manual_uplinks = (
+            self.config_entry.data.get(CONF_MANUAL_UPLINKS)
+            if self.config_entry is not None
+            else None
+        )
+        self.data = TpLinkDecoData(master_deco, decos, manual_uplinks)
 
         if deco_added:
             # Defer the dispatch until after the coordinator has committed
@@ -931,7 +1004,11 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
                     deco_clients is not None
                     and not deco_clients
                     and sum(
-                        client.online and client.deco_mac == deco_mac
+                        client.online
+                        and (
+                            client.deco_mac == deco_mac
+                            or deco_mac in client.ambiguous_deco_macs
+                        )
                         for client in old_clients.values()
                     )
                     >= 3
@@ -1019,21 +1096,26 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
                 self._suspicious_client_list_since = None
                 self._suspicious_baseline = None
 
-        if len(deco_client_responses) > 0:
-            for deco_mac, deco_clients in deco_client_responses:
-                if deco_clients is None:
-                    continue  # Skip failed deco queries
-                for deco_client in deco_clients:
-                    client_mac = deco_client["mac"]
-                    client = old_clients.get(client_mac)
-                    if client is None:
-                        client_added = True
-                        client = TpLinkDecoClient(client_mac)
-                        _LOGGER.debug(
-                            "_async_update_data: Found new client mac=%s", client.mac
-                        )
-                    client.update(deco_client, deco_mac, utc_point_in_time)
-                    clients[client_mac] = client
+        sightings: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+        for deco_mac, deco_clients in deco_client_responses:
+            if deco_clients is None:
+                continue
+            for deco_client in deco_clients:
+                sightings.setdefault(deco_client["mac"], []).append(
+                    (deco_mac, deco_client)
+                )
+
+        for client_mac, records in sightings.items():
+            client = old_clients.get(client_mac)
+            if client is None:
+                client_added = True
+                client = TpLinkDecoClient(client_mac)
+                _LOGGER.debug("_async_update_data: Found new client mac=%s", client.mac)
+            record, deco_mac, ambiguous_nodes = _resolve_client_sightings(records)
+            client.update(
+                record, deco_mac, utc_point_in_time, ambiguous_deco_macs=ambiguous_nodes
+            )
+            clients[client_mac] = client
 
         # Copy over clients no longer online
         for client in old_clients.values():
@@ -1043,7 +1125,10 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
                 # Retain last-known presence for clients on Decos that failed
                 # this cycle (transient per-node outage); otherwise apply
                 # consider_home.
-                if client.deco_mac in failed_deco_macs:
+                if (
+                    client.deco_mac in failed_deco_macs
+                    or client.ambiguous_deco_macs & failed_deco_macs
+                ):
                     continue
                 if client.last_activity is None:
                     client.online = False

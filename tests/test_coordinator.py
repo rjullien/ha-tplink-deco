@@ -1069,6 +1069,53 @@ async def test_client_coordinator_empty_node_retains_online_clients(monkeypatch)
 
 
 @pytest.mark.asyncio
+async def test_client_coordinator_empty_nodes_retain_ambiguous_wired_clients(
+    monkeypatch,
+):
+    current_time = [datetime(2026, 7, 11, 12, 0, tzinfo=timezone.utc)]
+    monkeypatch.setattr(
+        "custom_components.tplink_deco.coordinator.dt_util.utcnow",
+        lambda: current_time[0],
+    )
+    deco_a_mac = "AA:BB:CC:DD:EE:01"
+    deco_b_mac = "AA:BB:CC:DD:EE:02"
+    reported_clients = [
+        {
+            "mac": f"11:22:33:44:55:{index:02X}",
+            "name": f"Wired client {index}",
+            "connection_type": "wired",
+        }
+        for index in range(3)
+    ]
+    api = MagicMock()
+    api.async_list_clients = AsyncMock(
+        side_effect=[reported_clients, reported_clients, [], []]
+    )
+    coordinator, master = _make_client_coordinator(api)
+    slave = TpLinkDeco(deco_b_mac)
+    coordinator._deco_update_coordinator.data = TpLinkDecoData(
+        master_deco=master,
+        decos={deco_a_mac: master, deco_b_mac: slave},
+    )
+
+    clients = await coordinator._async_update_data()
+    coordinator.data = clients
+    assert all(client.online for client in clients.values())
+    assert all(client.deco_mac is None for client in clients.values())
+    assert all(
+        client.ambiguous_deco_macs == {deco_a_mac, deco_b_mac}
+        for client in clients.values()
+    )
+
+    current_time[0] += timedelta(hours=1)
+    retained = await coordinator._async_update_data()
+
+    assert all(client.online for client in retained.values())
+    assert len(retained) == 3
+    assert api.async_list_clients.await_count == 4
+
+
+@pytest.mark.asyncio
 async def test_client_coordinator_empty_node_under_three_uses_consider_home(
     monkeypatch,
 ):

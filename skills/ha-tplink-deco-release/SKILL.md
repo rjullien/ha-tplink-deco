@@ -1,11 +1,11 @@
 ---
 name: ha-tplink-deco-release
-description: Manage releases for the rjullien/ha-tplink-deco Home Assistant HACS fork — versioning (X.Y.Z.N), documentation updates (README changelog, fork status, GitHub release notes), manifest updates, PR merge, GitHub release tag, and HACS verification. Use when the user asks to release, tag, publish, bump version, or ship a HACS update.
+description: Historical reference only. The rjullien/ha-tplink-deco fork is retired. Use the release skill in rjullien/ha-deco instead.
 ---
 
 # ha-tplink-deco-release
 
-Runbook for publishing a new version of **rjullien/ha-tplink-deco** (HACS custom integration).
+> **Retired. Do not run these steps.** Use the [maintained fork's release runbook](https://github.com/rjullien/ha-deco/blob/main/skills/ha-tplink-deco-release/SKILL.md). The instructions below document previous releases only.
 
 ## When to use
 
@@ -51,7 +51,7 @@ Examples:
 Update README fork status block when upstream alignment changes:
 
 ```markdown
-> **Fork status:** Aligned with upstream [amosyuen/ha-tplink-deco](https://github.com/amosyuen/ha-tplink-deco) **vX.Y.Z** (commit `abcdef1`, YYYY-MM-DD).
+> **Fork status:** Aligned with upstream [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco) **vX.Y.Z** (commit `abcdef1`, YYYY-MM-DD).
 > **Versioning:** `X.Y.Z.N` — `X.Y.Z` = upstream base, `N` = fork revision.
 ```
 
@@ -291,21 +291,23 @@ Tell the user how to update in HA:
 - Do **not** write GitHub release notes that contradict README changelog
 - Do **not** add changelog entry at the bottom of README — always at the top
 - HACS custom repo must be **`rjullien/ha-tplink-deco`** (not `amosyuen/ha-tplink-deco`)
-- Do **not** merge a full `upstream/main` blindly — cherry-pick functional fixes only (see upstream-align PRs)
+- Do **not** merge a moving `upstream/main` blindly; sync a reviewed release tag from `dkwolf1/ha-deco` with a real merge commit
 
 ## Upstream alignment releases
 
-> **Mandatory:** resolve conflicts and review auto-merged files against [docs/FORK-SAFEGUARDS.md](../../docs/FORK-SAFEGUARDS.md) and run its checklist before tagging.
+> **Mandatory:** read [docs/FORK-SAFEGUARDS.md](../../docs/FORK-SAFEGUARDS.md) before syncing, resolve conflicts, review auto-merged files against its safeguards, and run its checklist before tagging.
 
-When syncing with amosyuen/ha-tplink-deco:
+`amosyuen/ha-tplink-deco` is abandoned. Do not sync from it or record its ancestry.
 
-1. Fetch upstream: `git fetch upstream --tags`
-2. Identify missing functional commits (not just dependabot)
-3. Cherry-pick or port fixes preserving fork-only code (request lock, session churn, extended polling, security audit)
-4. Set version `X.Y.Z.0` where `X.Y.Z` = upstream release (e.g. upstream v3.9.1 → fork `3.9.1.0`)
-5. Document upstream commit hash in README fork status
-6. Write changelog bullets distinguishing upstream picks vs fork-only code preserved
-7. Record ancestry: the upstream tag must be an ancestor of `main` (GitHub compare / `ForkUpstreamMonitor` count by ancestry). Merge the tag on the branch (`git merge vX.Y.Z`, or `git merge -s ours vX.Y.Z` after a manual port) and merge the PR with `gh pr merge --merge` — **never `--squash`**. Check `git rev-list --left-right --count vX.Y.Z...origin/main` → `0 <ahead>` before tagging.
+When syncing with `dkwolf1/ha-deco`:
+
+1. Start a sync branch from fresh `origin/main`; read and follow [docs/FORK-SAFEGUARDS.md](../../docs/FORK-SAFEGUARDS.md).
+2. Use the `ha-deco` remote for `https://github.com/dkwolf1/ha-deco.git`. Do not use the historical `upstream` remote. Fetch only the target release tag, for example: `git fetch ha-deco refs/tags/v4.8.0:refs/tags/v4.8.0`. Do not fetch all tags because names can collide with historical amosyuen tags.
+3. Merge the target tag on the sync branch with a real merge commit, e.g. `git merge --no-ff v4.8.0`. Resolve conflicts while preserving every safeguard; do not substitute cherry-picks or a fileless ancestry-only merge.
+4. Set the fork version to `X.Y.Z.0`, where `X.Y.Z` is the upstream release version (for example, dkwolf1 `v4.8.0` → fork `4.8.0.0`).
+5. Document the upstream commit hash and date in the README fork-status block, and add changelog bullets describing upstream changes and fork safeguards preserved.
+6. Merge the sync PR with `gh pr merge --merge` — **never `--squash` or rebase**.
+7. `ForkUpstreamMonitor` uses version mode for this fork because dkwolf1 is in a different GitHub fork network and cross-repository Compare returns 404. It compares the upstream release tag/manifest version with the first three parts of the fork manifest version (`X.Y.Z.N`); ancestry is not its metric. Before tagging, confirm those first three parts match the target release.
 
 ## Example (v3.9.1.0 — reference release)
 
