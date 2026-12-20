@@ -1,11 +1,11 @@
 ---
 name: ha-tplink-deco-release
-description: Manage releases for the rjullien/ha-tplink-deco Home Assistant HACS fork — versioning (X.Y.Z.N), documentation updates (README changelog, fork status, GitHub release notes), manifest updates, PR merge, GitHub release tag, and HACS verification. Use when the user asks to release, tag, publish, bump version, or ship a HACS update.
+description: Historical reference only. The rjullien/ha-tplink-deco fork is retired. Use the release skill in rjullien/ha-deco instead.
 ---
 
 # ha-tplink-deco-release
 
-Runbook for publishing a new version of **rjullien/ha-tplink-deco** (HACS custom integration).
+> **Retired. Do not run these steps.** Use the [maintained fork's release runbook](https://github.com/rjullien/ha-deco/blob/main/skills/ha-tplink-deco-release/SKILL.md). The instructions below document previous releases only.
 
 ## When to use
 

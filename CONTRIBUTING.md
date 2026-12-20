@@ -1,5 +1,7 @@
 # Contribution guidelines
 
+> This fork is no longer maintained. Please submit issues and pull requests to [rjullien/ha-deco](https://github.com/rjullien/ha-deco) and follow its contribution guidelines. The instructions below are historical.
+
 Contributing to this project should be as easy and transparent as possible, whether it's:
 
 - Reporting a bug

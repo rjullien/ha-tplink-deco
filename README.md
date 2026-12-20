@@ -1,4 +1,8 @@
-# TP-Link Deco for Home Assistant
+# TP-Link Deco for Home Assistant — no longer maintained
+
+> **This fork (`rjullien/ha-tplink-deco`) is retired.** There will be no further fixes, upstream syncs or releases here. [rjullien/ha-deco](https://github.com/rjullien/ha-deco) is the only maintained fork by @rjullien. Use it for new installations, issues and contributions.
+>
+> **Already using this fork?** This notice does not change your HACS source. Do not uninstall the integration or install both forks side by side: both use `tplink_deco`. Keep a restorable backup and plan migration separately. This repository remains available for reference and rollback.
 
 [![GitHub Release](https://img.shields.io/github/v/release/rjullien/ha-tplink-deco?style=for-the-badge)](https://github.com/rjullien/ha-tplink-deco/releases)
 [![GitHub Activity](https://img.shields.io/github/commit-activity/y/rjullien/ha-tplink-deco?style=for-the-badge)](https://github.com/rjullien/ha-tplink-deco/commits/main)
@@ -6,9 +10,8 @@
 [![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-blue)](https://www.home-assistant.io/)
 [![License](https://img.shields.io/github/license/rjullien/ha-tplink-deco?style=for-the-badge)](LICENSE)
 
-Monitor and control your TP-Link Deco mesh locally with Home Assistant.
-Fork maintained by [@rjullien](https://github.com/rjullien), based on
-[dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco).
+This repository was forked from [amosyuen/ha-tplink-deco](https://github.com/amosyuen/ha-tplink-deco), which is also unmaintained.
+The successor is a direct fork of [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco), the active upstream.
 
 [Installation](#installation) · [Configuration](#configuration-important-please-read) · [Wiki](https://github.com/dkwolf1/ha-deco/wiki) · [Roadmap](https://github.com/users/dkwolf1/projects/2)
 
@@ -139,11 +142,9 @@ startup-only mode can mitigate this firmware behavior.
 
 ## 📝 Changelog
 
-> **Fork status:** Aligned with upstream [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco) **v4.8.0** (commit `f740646ed377c7eaadecf8471332d4cf08d02a35`, 2026-12-15). Fork-specific safeguards for session recovery, request serialization, presence, polling, diagnostics, and security are preserved on top.
+> **Fork status:** Retired. Last upstream sync: [dkwolf1/ha-deco v4.8.0](https://github.com/dkwolf1/ha-deco/releases/tag/v4.8.0). The changelog below is historical.
 >
 > **Versioning:** `X.Y.Z.N` — `X.Y.Z` = upstream base, `N` = fork revision (e.g. `3.10.5.0` = upstream 3.10.5, fork rev 0).
->
-> **HACS depuis v3.14.x :** `3.10.2.x` est numériquement inférieur à `3.14.1` — HACS ne proposera pas la mise à jour automatiquement. Utiliser **Redownload** / **Reinstall** sur le dépôt `rjullien/ha-tplink-deco`.
 
 ### v4.8.0.0
 
@@ -529,20 +530,7 @@ reliable across Deco models and firmware versions.
 
 ## 📦 Installation
 
-### HACS (this fork)
-
-Add custom repository: **`rjullien/ha-tplink-deco`** (category: Integration).
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjullien&repository=ha-tplink-deco&category=integration)
-
-> Do **not** use `amosyuen/ha-tplink-deco` if you want this fork (session lock, HA 2026.7 fix, extended polling).
-> Do not install `dkwolf1/ha-deco` over an existing fork installation; it is the upstream, not `rjullien/ha-tplink-deco`.
-
-### Manual
-
-1. Copy `custom_components/tplink_deco` to your Home Assistant config folder
-2. Restart Home Assistant
-3. Add the integration via UI
+For new installations, follow [rjullien/ha-deco](https://github.com/rjullien/ha-deco). Do not add this retired repository to HACS.
 
 # TP-Link Deco
 
@@ -654,7 +642,7 @@ to disk. No configuration changes are required.
 <!-- ha-marketplace:exclude-start -->
 
 {% if not installed %}
-Independently maintained by [Dennis (@dkwolf1)](https://github.com/dkwolf1).
+This fork is retired. See [rjullien/ha-deco](https://github.com/rjullien/ha-deco) for the maintained fork.
 
 This integration provides local polling control and diagnostics for TP-Link Deco systems within Home Assistant.
 
@@ -1022,34 +1010,13 @@ Availability varies by model and firmware. See the [compatibility guide](https:/
 
 ## Installation
 
-### HACS (this fork)
-
-Home Assistant **2025.12.0 or newer** and local access to the main Deco are
-required. Sign in with `admin` and the Deco **owner** password.
+Use [rjullien/ha-deco](https://github.com/rjullien/ha-deco) for new HACS or manual installations. The notes below are for existing installations only.
 
 <!-- ha-marketplace:exclude-start -->
 
-Add custom repository: **`rjullien/ha-tplink-deco`** (category: Integration).
+### Manual rollback
 
-Install the fork, restart Home Assistant, then add **TP-Link Deco** under
-**Settings > Devices & services**. See the [upstream installation guide](https://github.com/dkwolf1/ha-deco/wiki/Installation)
-for manual installation or migration details.
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rjullien&repository=ha-tplink-deco&category=integration)
-
-> Do **not** use `amosyuen/ha-tplink-deco` if you want this fork (session lock, HA 2026.7 fix, extended polling).
-> Do not install `dkwolf1/ha-deco` over an existing fork installation; it is the upstream, not `rjullien/ha-tplink-deco`.
-
-### Manual
-
-1. Using the tool of choice open the directory (folder) for your [HA configuration](https://www.home-assistant.io/docs/configuration/) (where you find `configuration.yaml`).
-2. If you do not have a `custom_components` directory (folder) there, you need to create it.
-3. In the `custom_components` directory (folder) create a new folder called `tplink_deco`.
-4. Download _all_ the files from the `custom_components/tplink_deco/` directory (folder) in this repository.
-5. Place the files you downloaded in the new directory (folder) you created.
-6. Restart Home Assistant
-
-When updating manually, back up the existing integration directory, use all
+When restoring a previous release, back up the existing integration directory, use all
 files from the same published release (including new modules and translation
 files), and restart Home Assistant fully. Do not delete the configured
 integration or its entity registry to update the files. Do not mix files from
@@ -1204,7 +1171,7 @@ including numeric values returned as strings by the legacy API.
 
 ## Upstream contributions
 
-Fork fixes were proposed to amosyuen/ha-tplink-deco until v3.15.3; since then, dkwolf1 maintains [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco), and new proposals target it. The existing rules remain: one problem per PR, at most one new PR per week and only after earlier ones got an answer. dkwolf1/ha-deco is not a GitHub fork of amosyuen, so this fork cannot open PRs against it: new proposals go through a fork of dkwolf1/ha-deco owned by rjullien, branched from ha-deco `main`; the PR text stays in `upstream-prs/`. The Devin token cannot open PRs upstream: the owner opens them from the compare link. The weekly Devin check updates the Status column.
+This table is a historical record. Future contributions to [dkwolf1/ha-deco](https://github.com/dkwolf1/ha-deco) go through [rjullien/ha-deco](https://github.com/rjullien/ha-deco), not this repository.
 
 | PR                                                                                                                    | Branch                                                                                                                                                                            | Text                                                                                        | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
